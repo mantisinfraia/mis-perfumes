@@ -169,7 +169,7 @@ textarea{resize:vertical;min-height:80px}
 {
 const KINDS={arabe:'Árabe',disenador:'Diseñador',nicho:'Nicho'};
 const FILTERS=[['all','Todos'],['arabe','Árabes'],['disenador','Diseñador'],['nicho','Nicho']];
-// Starting list: the wishlist as of 17/12/2026. Loaded only the first time.
+// Built-in perfumes. Each one is added once per device; append new ones at the end.
 const SEED=[
   ['afnan-9pm-rebel','9pm Rebel','Afnan','arabe','#ec8a90'],
   ['riiffs-momento','Momento','Riiffs','arabe','#e2b48c'],
@@ -182,9 +182,16 @@ const SEED=[
   ['al-haramain-amber-oud-gold','Amber Oud Gold Edition','Al Haramain','arabe','#ffcf78'],
   ['jpg-le-male-elixir','Le Male Elixir','Jean Paul Gaultier','disenador','#e0a070'],
   ['armani-swy-intensely','Stronger With You Intensely','Emporio Armani','disenador','#ff8a45'],
-  ['armani-swy-powerfully','Stronger With You Powerfully','Emporio Armani','disenador','#e07a60']
+  ['armani-swy-powerfully','Stronger With You Powerfully','Emporio Armani','disenador','#e07a60'],
+  ['lattafa-khamrah','Khamrah','Lattafa','arabe','#ffa21f'],
+  ['lattafa-the-kingdom','The Kingdom','Lattafa','arabe','#ffd36b'],
+  ['lattafa-asad','Asad','Lattafa','arabe','#f5c542'],
+  ['french-avenue-liquid-brun','Liquid Brun','French Avenue','arabe','#e8844a'],
+  ['afnan-9pm-night-out','9pm Night Out','Afnan','arabe','#c9d3e0'],
+  ['banderas-kos-absolute','King of Seduction Absolute','Antonio Banderas','disenador','#3fa9ff']
 ].map(([id,name,brand,kind,tint],i)=>({id,name,brand,kind,tint,notes:'',got:false,order:i,src:`img/${id}.png`,created:Date.now()}));
 
+const FIRST=SEED.slice(0,12).map(p=>p.id);
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let items=[],tab='wish',filter='all',query='',editing=null,newImg=null,undo=null,idb=null;
@@ -354,8 +361,12 @@ $('delBtn').onclick=async()=>{const p=editing;if(!p)return;dlg.close();await rem
 (async()=>{
   idb=await openDb();
   let all=[];try{all=(await getAll())||[]}catch(e){}
-  let seeded=false;try{seeded=localStorage.getItem('mis-perfumes-seeded')==='1'}catch(e){}
-  if(!all.length&&!seeded){all=SEED.map(p=>({...p}));for(const p of all)await put(p);try{localStorage.setItem('mis-perfumes-seeded','1')}catch(e){}}
+  // Remember which built-in perfumes were already added, so new ones arrive
+  // on later versions and deleted ones never come back.
+  let done=[];try{const v=localStorage.getItem('mis-perfumes-seeded');done=v==='1'||(v==null&&all.length)?FIRST:JSON.parse(v||'[]')}catch(e){done=all.length?FIRST:[]}
+  let next=Math.max(-1,...all.map(p=>p.order||0))+1;
+  for(const p of SEED){if(done.includes(p.id)||all.some(x=>x.id===p.id))continue;const n={...p,order:all.length?next++:p.order};all.push(n);await put(n)}
+  try{localStorage.setItem('mis-perfumes-seeded',JSON.stringify(SEED.map(p=>p.id)))}catch(e){}
   items=all;render();
   if(!idb)toast('Este navegador no deja guardar: los cambios se pierden al cerrar.');
 })();
