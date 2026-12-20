@@ -1,0 +1,107 @@
+// Perfume catalog in Postgres (Neon through Vercel). Every lookup and every
+// resolved note is stored, so the catalog and its relations grow with use.
+// Without DATABASE_URL every function returns null/[] and the app keeps working.
+import { neon } from "@neondatabase/serverless";
+import { slug } from "./http.js";
+
+let sql = null, ready = null;
+const url = () => process.env.DATABASE_URL || process.env.POSTGRES_URL || "";
+
+export async function db() {
+  if (!url()) return null;
+  sql ??= neon(url());
+  ready ??= (async () => {
+    await sql`CREATE TABLE IF NOT EXISTS perfumes (
+      slug text PRIMARY KEY, name text NOT NULL, brand text NOT NULL,
+      data jsonb NOT NULL, accords jsonb NOT NULL DEFAULT '[]', updated_at timestamptz NOT NULL DEFAULT now())`;
+    await sql`CREATE TABLE IF NOT EXISTS notes (
+      slug text PRIMARY KEY, es text NOT NULL, en text NOT NULL, family text NOT NULL DEFAULT '',
+      description text NOT NULL DEFAULT '', image text NOT NULL DEFAULT '', updated_at timestamptz NOT NULL DEFAULT now())`;
+    await sql`CREATE TABLE IF NOT EXISTS perfume_notes (
+      perfume text NOT NULL REFERENCES perfumes(slug) ON DELETE CASCADE,
+      note text NOT NULL, layer text NOT NULL, PRIMARY KEY (perfume, note, layer))`;
+    await sql`CREATE TABLE IF NOT EXISTS perfume_similar (
+      perfume text NOT NULL REFERENCES perfumes(slug) ON DELETE CASCADE,
+      other text NOT NULL, PRIMARY KEY (perfume, other))`;
+  })().catch((e) => {
+    ready = null;
+    throw e;
+  });
+  await ready;
+  return sql;
+}
+
+export const noteSlug = (n) => slug(n?.en || n?.es || n);
+
+export async function savePerfume(p) {
+  try {
+    const s = await db();
+    if (!s) return;
+    const key = slug(`${p.brand} ${p.name}`);
+    await s`INSERT INTO perfumes (slug, name, brand, data, accords, updated_at)
+      VALUES (${key}, ${p.name}, ${p.brand}, ${JSON.stringify(p)}, ${JSON.stringify(p.accords || [])}, now())
+      ON CONFLICT (slug) DO UPDATE SET name = EXCLUDED.name, brand = EXCLUDED.brand,
+        data = EXCLUDED.data, accords = EXCLUDED.accords, updated_at = now()`;
+    await s`DELETE FROM perfume_notes WHERE perfume = ${key}`;
+    for (const layer of ["top", "heart", "base"]) {
+      for (const n of p.pyramid?.[layer] || []) {
+        const ns = noteSlug(n);
+        if (!ns) continue;
+        await s`INSERT INTO notes (slug, es, en) VALUES (${ns}, ${n.es || n}, ${n.en || n.es || n}) ON CONFLICT (slug) DO NOTHING`;
+        await s`INSERT INTO perfume_notes (perfume, note, layer) VALUES (${key}, ${ns}, ${layer}) ON CONFLICT DO NOTHING`;
+      }
+    }
+    for (const o of p.similar || []) {
+      await s`INSERT INTO perfume_similar (perfume, other) VALUES (${key}, ${String(o).slice(0, 120)}) ON CONFLICT DO NOTHING`;
+    }
+  } catch (e) {
+    console.error("savePerfume", e.message);
+  }
+}
+
+export async function getNotes(slugs) {
+  try {
+    const s = await db();
+    if (!s || !slugs.length) return [];
+    return await s`SELECT slug, es, en, family, description, image FROM notes WHERE slug = ANY(${slugs}) AND description <> ''`;
+  } catch (e) {
+    console.error("getNotes", e.message);
+    return [];
+  }
+}
+
+export async function saveNote(n) {
+  try {
+    const s = await db();
+    if (!s) return;
+    await s`INSERT INTO notes (slug, es, en, family, description, image, updated_at)
+      VALUES (${n.slug}, ${n.es}, ${n.en}, ${n.family}, ${n.description}, ${n.image}, now())
+      ON CONFLICT (slug) DO UPDATE SET es = EXCLUDED.es, en = EXCLUDED.en, family = EXCLUDED.family,
+        description = EXCLUDED.description, image = EXCLUDED.image, updated_at = now()`;
+  } catch (e) {
+    console.error("saveNote", e.message);
+  }
+}
+
+// Read-only catalog search for Perfumito: perfumes that share accords or notes.
+export async function searchCatalog({ text = "", accord = "", note = "", limit = 12 }) {
+  try {
+    const s = await db();
+    if (!s) return { available: false, perfumes: [] };
+    const t = `%${String(text).toLowerCase()}%`;
+    const rows = await s`
+      SELECT p.slug, p.name, p.brand, p.accords, p.data->>'lon' AS lon, p.data->>'sil' AS sil,
+        p.data->>'summary' AS summary,
+        COALESCE((SELECT array_agg(DISTINCT n.es) FROM perfume_notes pn JOIN notes n ON n.slug = pn.note WHERE pn.perfume = p.slug), '{}') AS notes
+      FROM perfumes p
+      WHERE (${text} = '' OR lower(p.name || ' ' || p.brand) LIKE ${t})
+        AND (${accord} = '' OR p.accords::text ILIKE ${"%" + accord + "%"})
+        AND (${note} = '' OR EXISTS (SELECT 1 FROM perfume_notes pn JOIN notes n ON n.slug = pn.note
+              WHERE pn.perfume = p.slug AND (lower(n.es) LIKE ${"%" + String(note).toLowerCase() + "%"} OR lower(n.en) LIKE ${"%" + String(note).toLowerCase() + "%"})))
+      ORDER BY p.updated_at DESC LIMIT ${Math.min(30, limit)}`;
+    return { available: true, perfumes: rows };
+  } catch (e) {
+    console.error("searchCatalog", e.message);
+    return { available: false, perfumes: [] };
+  }
+}

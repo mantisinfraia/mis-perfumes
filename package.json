@@ -2,8 +2,11 @@
   "name": "mis-perfumes",
   "private": true,
   "type": "module",
-  "engines": { "node": "22.x" },
+  "engines": {
+    "node": "22.x"
+  },
   "dependencies": {
-    "@anthropic-ai/sdk": "1.23.0"
+    "@anthropic-ai/sdk": "1.23.0",
+    "@neondatabase/serverless": "1.2.2"
   }
 }
