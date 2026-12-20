@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f6f1ea" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#100d0b" media="(prefers-color-scheme: dark)">
-<meta name="app-version" content="20261220192027">
+<meta name="app-version" content="20261220192644">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Perfumes">
@@ -149,11 +149,27 @@ button.cell:active{background:var(--fill2)}
 .btn:disabled{opacity:.5}
 
 /* tab bar */
-.tabbar{position:fixed;inset:auto 0 0;z-index:20;background:var(--mat);-webkit-backdrop-filter:saturate(1.8) blur(20px);backdrop-filter:saturate(1.8) blur(20px);border-top:.5px solid var(--sep);padding-bottom:var(--bot)}
-.tabbar nav{display:grid;grid-template-columns:repeat(3,1fr);max-width:520px;margin:0 auto;height:52px}
-.tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10.5px;font-weight:500;color:var(--label3);transition:color .2s}
+/* tab bar: a floating capsule of liquid glass; a glass lens slides (and squashes) under the active tab */
+.tabbar{position:fixed;left:50%;bottom:max(12px,calc(var(--bot) - 10px));transform:translateX(-50%);z-index:20;width:min(calc(100% - 56px),340px);transition:transform .45s var(--spring),opacity .3s}
+.tabbar nav{--g1:rgba(255,255,255,.62);--g2:rgba(255,255,255,.26);--hl:rgba(255,255,255,.95);--edge:rgba(255,255,255,.55);--drop:rgba(60,35,10,.18);
+  position:relative;display:grid;grid-template-columns:repeat(3,1fr);height:60px;padding:5px;border-radius:999px;isolation:isolate;
+  background:linear-gradient(180deg,var(--g1),var(--g2));-webkit-backdrop-filter:blur(18px) saturate(2) brightness(1.06);backdrop-filter:blur(18px) saturate(2) brightness(1.06);
+  box-shadow:inset 0 1px 0 var(--hl),inset 0 -1px 1px rgba(255,255,255,.18),inset 0 0 0 .6px var(--edge),0 12px 32px var(--drop),0 2px 6px rgba(60,35,10,.08)}
+.tabbar nav::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;background:radial-gradient(120% 140% at 18% -30%,rgba(255,255,255,.55),transparent 46%),radial-gradient(90% 120% at 100% 130%,color-mix(in srgb,var(--tint) 14%,transparent),transparent 60%)}
+.lens{position:absolute;top:5px;bottom:5px;left:5px;width:calc((100% - 10px)/3);border-radius:999px;z-index:0;pointer-events:none;
+  transform:translateX(calc(100% * var(--i,0)));transition:transform .6s cubic-bezier(.28,1.35,.5,1);
+  background:linear-gradient(180deg,rgba(255,255,255,.82),rgba(255,255,255,.4));box-shadow:inset 0 1px 0 #fff,inset 0 -3px 8px rgba(120,80,40,.06),inset 0 0 0 .5px rgba(255,255,255,.7),0 6px 14px rgba(60,35,10,.13)}
+.lens.go{animation:lensSquash .6s cubic-bezier(.3,.7,.3,1)}
+@keyframes lensSquash{35%{scale:1.22 .86}70%{scale:.97 1.04}}
+.tab{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:10px;font-weight:600;letter-spacing:.01em;color:var(--label2);border-radius:999px;transition:color .3s}
+.tab svg{width:24px;height:24px;transition:transform .45s var(--spring)}
 .tab[aria-current=page]{color:var(--tint)}
-.tab svg{transition:transform .3s var(--spring)}
+.tab[aria-current=page] svg{transform:translateY(-1px) scale(1.08)}
+.tab:active svg{transform:scale(.88)}
+@media (prefers-color-scheme:dark){.tabbar nav{--g1:rgba(70,60,52,.55);--g2:rgba(30,25,21,.42);--hl:rgba(255,255,255,.22);--edge:rgba(255,255,255,.14);--drop:rgba(0,0,0,.45)}
+  .tabbar nav::before{background:radial-gradient(120% 140% at 18% -30%,rgba(255,255,255,.16),transparent 46%),radial-gradient(90% 120% at 100% 130%,color-mix(in srgb,var(--tint) 18%,transparent),transparent 60%)}
+  .lens{background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.07));box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 0 0 .5px rgba(255,255,255,.16),0 6px 14px rgba(0,0,0,.3)}}
+@media (prefers-reduced-motion:reduce){.lens{transition:none}.lens.go{animation:none}}
 .tab:active svg{transform:scale(.88)}
 
 /* push screen (detail) */
@@ -381,7 +397,7 @@ textarea{min-height:90px;resize:vertical}
 .prompt{min-height:38px;padding:0 14px;border-radius:99px;background:var(--card);box-shadow:var(--shadow);font-size:14.5px;font-weight:500;color:var(--label)}
 
 /* Perfumito bubble */
-.bubble{position:fixed;right:16px;bottom:calc(var(--bot) + 66px);z-index:25;width:60px;height:60px;border-radius:50%;background:radial-gradient(circle at 30% 22%,#f0743a,#c2410c 58%,#7c2606);box-shadow:0 8px 24px rgba(194,65,12,.45),inset 0 -3px 6px rgba(0,0,0,.18),inset 0 2px 4px rgba(255,255,255,.35);display:grid;place-items:center;animation:bob 3.6s ease-in-out infinite;transition:transform .35s var(--spring)}
+.bubble{position:fixed;right:16px;bottom:calc(max(12px,calc(var(--bot) - 10px)) + 74px);z-index:25;width:60px;height:60px;border-radius:50%;background:radial-gradient(circle at 30% 22%,#f0743a,#c2410c 58%,#7c2606);box-shadow:0 8px 24px rgba(194,65,12,.45),inset 0 -3px 6px rgba(0,0,0,.18),inset 0 2px 4px rgba(255,255,255,.35);display:grid;place-items:center;animation:bob 3.6s ease-in-out infinite;transition:transform .35s var(--spring)}
 .bubble:active{transform:scale(.9)}
 .bubble::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid rgba(226,86,26,.35);animation:ring 3.6s ease-out infinite}
 .bubble .spark{position:absolute;top:2px;right:4px;animation:twinkle 2.4s ease-in-out infinite}
@@ -699,7 +715,7 @@ html.vting #app{transition:none}
   </main>
 </div>
 
-<div class="tabbar"><nav aria-label="Secciones">
+<div class="tabbar"><nav aria-label="Secciones" id="tabNav"><span class="lens" aria-hidden="true"></span>
   <button class="tab" type="button" data-view="list" aria-current="page"><svg width="26" height="26"><use href="#i-bottle"/></svg>Perfumes</button>
   <button class="tab" type="button" data-view="you"><svg width="26" height="26"><use href="#i-spark"/></svg>Para vos</button>
   <button class="tab" type="button" data-view="cmp"><svg width="26" height="26"><use href="#i-cols"/></svg>Comparar</button>
@@ -995,6 +1011,7 @@ function render(){
   $('nWish').textContent=wish.length;$('nGot').textContent=got.length;
   document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===tab));setSeg($('segList'),tab==='got'?1:0);
   document.querySelectorAll('.tab').forEach(b=>b.dataset.view===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  {const nav=$('tabNav'),i=['list','you','cmp'].indexOf(view),lens=nav.querySelector('.lens');if(nav.style.getPropertyValue('--i')!==String(i)){if(nav.style.getPropertyValue('--i')!==''){lens.classList.remove('go');void lens.offsetWidth;lens.classList.add('go')}nav.style.setProperty('--i',i)}}
   $('vList').hidden=view!=='list';$('vCmp').hidden=view!=='cmp';$('vYou').hidden=view!=='you';
   $('navTitle').innerHTML=view==='list'?'<img class="mark" src="icons/icon-180.png" alt="">Mis perfumes':{you:'Para vos',cmp:'Comparar'}[view];
   if(view==='cmp')return renderCmp();

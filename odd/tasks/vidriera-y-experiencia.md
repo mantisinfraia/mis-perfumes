@@ -10,16 +10,26 @@ Objective: interactive "Para vos" stats, chat fixes and cheaper models (done), t
 - S6 «que el sistema utilice una base de datos, así como tenemos el tema de las notas... En la parte donde te dice los parecidos, actualmente solamente dice el texto... tener una base con todos esos datos y con las imágenes de cada uno de los perfumes. y que se muestre su respectiva imagen en la parte de parecidos de una manera con mucho más calidad, estilo como vidriera. Necesito que sea más interactivo, mucho más vistoso.»
 - S7 «La misma premisa de experiencia debería estar aplicada a todo. La parte de consejos, lo que dice la gente, todo tiene que ser una experiencia de uso.»
 
+- S8 «no solo para los 72 parecidos atuales si no para todos los q vengan en un futuro, debemos tener lista esa base»
+- S9 «elimina la abrra de scroll horizontal q se ve , recuerda q es una app de cleular»
+- S10 «mejoremos la estética, la hagamos más minimalista y más tipo vidrio líquido de lo que es el menú de navegación.»
+
 ## Tasks
 - [x] T1 S1 inline: tappable stat tiles, radar labels, family bars, season donut, repeated-notes cloud, longest-lasting bars; drill-down sheet with filter, strength bars, links to detail, note and Perfumito.
 - [x] T2 S2 inline: toast and status pill use width:max-content (a fixed box at left:50% only had half the screen).
 - [x] T3 S3 inline: no automatic re-listen, 12 s mic safety stop, stop on hide/close; speech split by sentence, iOS unlock on tap, per-reply "Escuchar" button; speaker toggle reads every reply.
 - [x] T4 S4 inline: chat kept in sessionStorage only (fresh on every app open), last 12 messages sent.
 - [x] T5 S5 inline: chat and lookup on Sonnet 5.5, notes on Haiku 5.5; collection block cached in chat.
-- [ ] T6 S6 inline: build the similar-perfumes catalog (unique names from seeds + collection), resolve each with /api/lookup once, store in Postgres (perfumes table) and ship data/similar.json + img/sim/ so opening a detail costs no AI.
-- [ ] T7 S6 inline: showcase carousel in the detail (lit glass shelf, bottle photo, match, accords, tap for a quick-compare sheet with add-to-wishlist and ask Perfumito).
-- [ ] T8 S7 inline: Tips as illustrated cards by topic; "Lo que dice la gente" with a sentiment meter and quote cards; staggered reveal.
+- [ ] T6 S6, S8 inline: build the similar-perfumes catalog (unique names from seeds + collection), resolve each with /api/lookup once, store in Postgres (perfumes table) and ship data/similar.json + img/sim/ so opening a detail costs no AI.
+- [x] T7 S6 inline: showcase carousel in the detail (lit glass shelf, bottle photo, match, accords, tap for a quick-compare sheet with add-to-wishlist and ask Perfumito).
+- [x] T9 S9 inline: scrollbars hidden app-wide, html overflow-x clip.
+- [x] T10 S8 inline: every lookup stores photo + search aliases (perfumes.image, perfume_alias); /api/similar serves them without AI; the app fills unknown showcase names from the DB and looks up the rest in the background (max 8 a day).
+- [x] T11 S10 inline: tab bar as a floating liquid-glass capsule (blur + saturation, specular rim, tint glow) with a glass lens that slides and squashes under the active tab; dark-mode variant; bubble raised above it.
+- [x] T8 S7 inline: Tips as illustrated cards by topic; "Lo que dice la gente" with a sentiment meter and quote cards; staggered reveal.
 
 ## Log
 - L1 (20/12/2026) User requests S1–S7 verbatim above, sent during one session.
 - L2 T1–T5 published as version 20261220191403; API deploy and live model checks running.
+- L3 Models: chat Sonnet 5.5 (checked live, ~8 s), lookup Sonnet 5.5, notes Haiku 5.5 with web search (checked live, ~10 s). Haiku has no server-side refusal fallback, so no fallbacks beta there.
+- L4 Toast root cause: position:fixed with left:50% and no width shrinks to half the viewport; fixed with width:max-content.
+- L5 Similar catalog: 72 unique names (variants merged, compound "A / B" split, own perfumes excluded) looked up once through /api/lookup; published v20261220192027 with showcase UI, DB endpoint deployed dpl_D9DzLZVmbx4SMfX6r8MtQbSwJUYw.
