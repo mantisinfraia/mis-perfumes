@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f6f1ea" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#100d0b" media="(prefers-color-scheme: dark)">
-<meta name="app-version" content="20261220181743">
+<meta name="app-version" content="20261220183037">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Perfumes">
@@ -487,6 +487,11 @@ html.vting #app{transition:none}
 .bubble .ping{position:absolute;inset:0;border-radius:50%;pointer-events:none}
 .bubble.listening::after{border-color:rgba(255,255,255,.75);animation:ring 1.2s ease-out infinite}
 
+/* background refresh status */
+.upill{position:fixed;left:50%;top:calc(var(--top) + 50px);transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:8px;max-width:calc(100% - 32px);padding:6px 14px 6px 8px;border-radius:99px;background:var(--mat);-webkit-backdrop-filter:saturate(1.8) blur(20px);backdrop-filter:saturate(1.8) blur(20px);box-shadow:var(--shadow);font-size:13.5px;font-weight:500;animation:toastIn .4s var(--spring)}
+.upill span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.upill .pfw{animation:none}
+
 /* voice */
 .mic{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none;color:var(--tint);background:var(--tint-soft);transition:transform .2s var(--spring),background-color .2s,color .2s}
 .mic:active{transform:scale(.88)}
@@ -657,7 +662,7 @@ html.vting #app{transition:none}
     <p class="note-s">Se guarda solo en este dispositivo. La key de Claude nunca pasa por la app.</p>
     <p class="cap">Datos</p>
     <ul class="group" style="--inset:58px"><li><button class="cell press" type="button" id="refreshAll"><span class="ic" style="--c:#e2561a"><svg width="18" height="18"><use href="#i-spark"/></svg></span><span class="grow">Actualizar con IA los que agregaste</span></button></li></ul>
-    <p class="note-s" id="refreshAllTxt">Los perfumes de la lista base ya vienen actualizados. Esto busca de nuevo, uno por uno, los que agregaste vos (cerca de un minuto cada uno).</p>
+    <p class="note-s" id="refreshAllTxt">Los perfumes de la lista base ya vienen actualizados. Los que agregaste vos se actualizan solos al abrir la app; este botón lo fuerza ahora.</p>
     <div class="sign"><img src="icons/icon-180.png" alt=""><b>Mis perfumes</b><span>con Perfumito · <span id="verTxt"></span></span></div>
   </form>
 </dialog>
@@ -684,6 +689,7 @@ html.vting #app{transition:none}
 </dialog>
 
 <div class="update" id="update" hidden role="status"><span>Hay una versión nueva</span><button id="updBtn" type="button">Actualizar</button></div>
+<div class="upill" id="upill" hidden role="status"><span class="pfw" data-pf style="--s:30px"></span><span id="upillTxt"></span></div>
 <div class="toast" id="toast" hidden role="status"><span id="toastMsg"></span><button id="undoBtn" type="button">Deshacer</button></div>
 
 <script>
@@ -1247,14 +1253,25 @@ $('addForm').addEventListener('submit',async e=>{
 });
 
 /* settings */
+// Bring every perfume the user added up to the same level of detail as the built-in ones.
+// Runs by itself when the app opens (one by one, with a status pill) and from Ajustes.
 let refreshing=false;
-$('refreshAll').onclick=async()=>{
-  if(refreshing)return;const todo=items.filter(p=>!DATA_IDS.has(p.id)&&(p.aiAt||0)<DATA_DATE);
-  if(!todo.length){toast('Ya está todo actualizado');return}
-  if(!await ensurePass())return;refreshing=true;closeSheet($('dSet'));PF.set('think');let ok=0;
-  for(const [i,p] of todo.entries()){toast(`Actualizando ${i+1} de ${todo.length}: ${p.name}…`);try{const d=await lookup([p.brand,p.name].filter(Boolean).join(' '));const cur=byId(p.id);if(cur){await save(await fromLookup(d,cur));ok++}}catch(e){}}
-  refreshing=false;PF.set('idle');PF.react(ok?'yay':'sad');toast(ok?`Listo: actualicé ${ok} de ${todo.length}`:'No pude actualizar ninguno. Probá más tarde.');
-};
+const needsData=p=>!DATA_IDS.has(p.id)&&(!p.synthesis||(p.aiAt||0)<DATA_DATE);
+async function refreshMany(auto){
+  if(refreshing)return;
+  const todo=items.filter(p=>needsData(p)&&(!auto||Date.now()-(p.aiTry||0)>6*36e5));
+  if(!todo.length){if(!auto)toast('Ya está todo actualizado');return}
+  if(!await ensurePass())return;refreshing=true;PF.set('think');let ok=0;
+  const pill=$('upill'),txt=$('upillTxt');pill.hidden=false;PF.mount(pill);
+  for(const [i,p] of todo.entries()){
+    txt.textContent=`Perfumito está actualizando ${i+1} de ${todo.length}: ${p.name}`;
+    try{const d=await lookup([p.brand,p.name].filter(Boolean).join(' '));const cur=byId(p.id);if(cur){await save(await fromLookup(d,cur));ok++;if(detailId===p.id&&!$('pDetail').hidden)drawDetail()}}
+    catch(e){const cur=byId(p.id);if(cur){cur.aiTry=Date.now();await put(cur)}if(/clave/i.test(e.message))break}
+  }
+  refreshing=false;pill.hidden=true;PF.set('idle');PF.react(ok?'yay':'sad');
+  toast(ok===todo.length?`Listo: ${ok===1?'tu perfume ya tiene':`tus ${ok} perfumes ya tienen`} toda la información nueva`:ok?`Actualicé ${ok} de ${todo.length}. Los demás los reintento más tarde.`:'No pude actualizarlos ahora. Lo reintento la próxima vez que abras la app.');
+}
+$('refreshAll').onclick=()=>{closeSheet($('dSet'));refreshMany(false)};
 function openSettings(){$('verTxt').textContent='versión '+MY_VER;$('sUrl').value=cfg().url;$('sPass').value=cfg().pass;openSheet($('dSet'))}
 $('setForm').addEventListener('submit',e=>{e.preventDefault();const u=$('sUrl').value.trim();localStorage.setItem('mp-api',u||DEFAULT_API);localStorage.setItem('mp-pass',$('sPass').value.trim());closeSheet($('dSet'));toast('Ajustes guardados')});
 
@@ -1527,6 +1544,7 @@ async function applyData(all){
   try{localStorage.setItem('mis-perfumes-seeded',JSON.stringify(SEED.map(p=>p.id)))}catch(e){}
   await Promise.all([applyData(all),loadNoteLib()]);
   items=all;render();setTimeout(()=>$('splash')?.remove(),1300);
+  setTimeout(()=>refreshMany(true),2500);
   if(!idb)toast('Este navegador no deja guardar: los cambios se pierden al cerrar.');
 })();
 }
