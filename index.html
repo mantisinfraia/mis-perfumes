@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f6f1ea" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#100d0b" media="(prefers-color-scheme: dark)">
-<meta name="app-version" content="20261220202330">
+<meta name="app-version" content="20261220202557">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Perfumes">
@@ -164,7 +164,8 @@ button.cell:active{background:var(--fill2)}
 @keyframes dust{0%{opacity:0;transform:translate(0,0)}15%{opacity:.75}85%{opacity:.4}100%{opacity:0;transform:translate(var(--dx),-120px)}}
 .sl-bottle{position:absolute;left:50%;top:var(--by);width:var(--bw);aspect-ratio:3/4;transform:translate(calc(-50% + var(--p)*-42%),-52%) scale(calc(1 - var(--a)*.2));opacity:calc(1 - var(--a)*.85);filter:blur(calc(var(--a)*2.4px));z-index:2;-webkit-tap-highlight-color:transparent}
 .sl-bottle .sl-img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 18px 18px rgba(40,22,8,.28));animation:slFloat 6s ease-in-out infinite}
-.sl-bottle .sl-img.mul{mix-blend-mode:multiply;filter:none}
+.sl-bottle .sl-img{transition:opacity .5s var(--ease)}
+.sl-bottle .sl-img.raw{opacity:0}
 .sl-bottle .sl-none{width:100%;height:100%;display:grid;place-items:center;color:color-mix(in srgb,var(--t) 55%,#5a4632)}
 @keyframes slFloat{50%{transform:translateY(-7px)}}
 .sl-plinth{position:absolute;left:50%;top:calc(var(--by) + var(--bw)*.6);width:calc(var(--bw)*1.15);height:26px;transform:translate(calc(-50% + var(--p)*-30%),0) scale(calc(1 - var(--a)*.2));border-radius:50%;z-index:1;opacity:calc(1 - var(--a)*.9);
@@ -187,7 +188,7 @@ button.cell:active{background:var(--fill2)}
 .stg-thumbs button.on{opacity:1;transform:scale(1.06);background:#fbf3e7}
 .stg-thumbs img{width:100%;height:100%;object-fit:contain;padding:2px}
 .stg-thumbs button.on img.mul{mix-blend-mode:multiply}
-.stg-count{font-size:11px;font-weight:700;letter-spacing:.16em;color:rgba(246,235,222,.5)}
+.stg-count{position:absolute;top:16px;right:18px;z-index:6;font-size:11px;font-weight:700;letter-spacing:.16em;color:rgba(246,235,222,.5)}
 .stg-count b{color:#fffaf3;font-weight:800}
 .stg-arrow{position:absolute;top:31%;z-index:6;width:40px;height:40px;margin-top:-20px;border-radius:50%;display:grid;place-items:center;color:#fff;background:rgba(255,255,255,.08);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.16);transition:opacity .3s,transform .3s var(--spring)}
 .stg-arrow:active{transform:scale(.9)}
@@ -1121,12 +1122,12 @@ let animRows=true;
 /* showcase ("vitrina"): every perfume gets the stage to itself, lit by a spotlight */
 let mode=localStorage.getItem('mp-mode')==='stage'?'stage':'list';const stageAt={};let stageKey='';
 function slideHtml(p,i,wish){
-  const s=srcOf(p),rank=wish.findIndex(x=>x.id===p.id)+1,mul=s&&!p.ownPhoto&&(p.blend||/\.jpe?g/i.test(p.src||'')||String(s).startsWith('blob:'))?'mul':'';
+  const s=srcOf(p),rank=wish.findIndex(x=>x.id===p.id)+1,cut=s&&!p.ownPhoto,ready=cut&&unwhite.has(s);
   const dust=reduce?'':Array.from({length:9},(_,k)=>`<i class="dust" style="--x:${30+((k*37+i*13)%40)}%;--y:${18+((k*23+i*7)%38)}%;--s:${1.5+(k%3)}px;--d:${6+(k%4)*1.7}s;--dl:${-k*1.3}s;--dx:${(k%2?1:-1)*(8+k*3)}px"></i>`).join('');
   const name=esc(p.name).replace(/&[^;]+;|./g,(c,o)=>`<span style="--c:${o}">${c}</span>`);
   return`<article class="sl" data-sl="${i}" style="--t:${esc(p.tint||'#c9a27e')}">
     <div class="sl-light"><i class="beam"></i><i class="lamp"></i><i class="pool"></i><i class="floor"></i>${dust}</div>
-    <button class="sl-bottle" type="button" data-open="${esc(p.id)}" aria-label="Ver ficha de ${esc(p.name)}">${s?`<img class="sl-img ${mul}" src="${esc(s)}" alt="" draggable="false" ${i>2?'loading="lazy"':''}>`:`<span class="sl-none">${icon('i-bottle',56)}</span>`}</button>
+    <button class="sl-bottle" type="button" data-open="${esc(p.id)}" aria-label="Ver ficha de ${esc(p.name)}">${s?`<img class="sl-img ${cut&&!ready?'raw':''}" src="${esc(ready?unwhite.get(s):s)}" ${cut&&!ready?`data-cut="${esc(s)}"`:''} alt="" draggable="false">`:`<span class="sl-none">${icon('i-bottle',56)}</span>`}</button>
     <span class="sl-plinth"></span>
     <div class="sl-info">
       <span class="sl-rank ${p.got?'own':rank===1?'top':''}">${p.got?'En tu colección':rank===1?`${icon('i-star',12)} Próxima compra`:`Prioridad ${rank}`}</span>
@@ -1135,7 +1136,23 @@ function slideHtml(p,i,wish){
       ${p.lon||p.sil?`<div class="sl-meta" style="--i:3">${p.lon?`<span><b>${esc(hoursText(p)||fmt1(p.lon))}</b>duración</span>`:''}${p.sil?`<span><b>${SIL[lvl(p.sil,4)]}</b>proyección</span>`:''}</div>`:''}
     </div></article>`;
 }
+// Fragrantica photos sit on white. For the dark stage the white is turned into transparency
+// ("colour to alpha"): white becomes clear, glass keeps its tint, nothing is cut away.
+const unwhite=new Map();
+async function cutWhiteBg(src){
+  if(unwhite.has(src))return unwhite.get(src);
+  const im=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=src});
+  const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);
+  const d=x.getImageData(0,0,c.width,c.height),a=d.data;
+  for(let i=0;i<a.length;i+=4){const r=a[i],g=a[i+1],b=a[i+2],al=Math.max(255-r,255-g,255-b)/255;
+    if(al<.035){a[i+3]=0;continue}a[i]=Math.round((r-255*(1-al))/al);a[i+1]=Math.round((g-255*(1-al))/al);a[i+2]=Math.round((b-255*(1-al))/al);a[i+3]=Math.round(al*255)}
+  x.putImageData(d,0,0);const url=URL.createObjectURL(await new Promise(ok=>c.toBlob(ok,'image/png')));unwhite.set(src,url);return url;
+}
+function cutNear(cur){const tr=$('stage').querySelector('[data-strack]');if(!tr)return;
+  for(const i of [cur,cur+1,cur-1,cur+2]){const img=tr.children[i]?.querySelector('img[data-cut]');if(!img)continue;const s=img.dataset.cut;img.removeAttribute('data-cut');
+    cutWhiteBg(s).then(u=>{img.src=u;img.onload=()=>img.classList.remove('raw')}).catch(()=>img.classList.remove('raw'))}}
 function renderStage(list,wish){
+  wish=[...wish].sort((a,b)=>a.order-b.order);
   const key=tab+'|'+list.map(p=>p.id).join(',');const S=$('stage');
   const fresh=key!==stageKey||!S.querySelector('.stg');stageKey=key;
   if(!fresh){stageFx();return}
@@ -1144,7 +1161,8 @@ function renderStage(list,wish){
     <div class="stg-track" data-strack>${list.map((p,i)=>slideHtml(p,i,wish)).join('')}</div>
     <button class="stg-arrow prev" type="button" data-step="-1" aria-label="Anterior">${icon('i-chev',18).replace('<svg','<svg style="transform:rotate(180deg)"')}</button>
     <button class="stg-arrow next" type="button" data-step="1" aria-label="Siguiente">${icon('i-chev',18)}</button>
-    <div class="stg-foot"><span class="stg-count"><b>${at+1}</b> / ${list.length}</span>${list.length>1?`<div class="stg-thumbs">${list.map((p,i)=>{const s=srcOf(p);return`<button type="button" data-jump="${i}" aria-label="${esc(p.name)}">${s?`<img src="${esc(s)}" alt="" class="${p.ownPhoto?'':'mul'}" loading="lazy">`:icon('i-bottle',16)}</button>`}).join('')}</div>`:''}</div>
+    <span class="stg-count"><b>${at+1}</b> / ${list.length}</span>
+    <div class="stg-foot">${list.length>1?`<div class="stg-thumbs">${list.map((p,i)=>{const s=srcOf(p);return`<button type="button" data-jump="${i}" aria-label="${esc(p.name)}">${s?`<img src="${esc(s)}" alt="" class="${p.ownPhoto?'':'mul'}" loading="lazy">`:icon('i-bottle',16)}</button>`}).join('')}</div>`:''}</div>
   </div>`;
   const tr=S.querySelector('[data-strack]');tr.style.scrollBehavior='auto';tr.scrollLeft=at*tr.clientWidth;tr.style.scrollBehavior='';
   stageList=list;stageFx(true);setTimeout(()=>S.querySelector('.stg')?.classList.remove('enter'),1300);
@@ -1161,7 +1179,7 @@ function stageFx(force){
 }
 function settle(cur){
   const S=$('stage'),tr=S.querySelector('[data-strack]');if(!tr||cur===stageCur&&tr.children[cur]?.classList.contains('on'))return;
-  stageCur=cur;stageAt[tab]=cur;
+  stageCur=cur;stageAt[tab]=cur;cutNear(cur);
   [...tr.children].forEach((el,i)=>el.classList.toggle('on',i===cur));
   const p=stageList[cur];if(p)S.querySelector('.stg').style.setProperty('--tc',p.tint||'#8a5a34');
   S.querySelectorAll('.stg-thumbs button').forEach((b,i)=>{b.classList.toggle('on',i===cur);if(i===cur){const bar=b.parentElement;bar.scrollTo({left:b.offsetLeft-bar.clientWidth/2+b.offsetWidth/2,behavior:reduce?'auto':'smooth'})}});
