@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f6f1ea" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#100d0b" media="(prefers-color-scheme: dark)">
-<meta name="app-version" content="20261220170438">
+<meta name="app-version" content="20261220170645">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Perfumes">
@@ -1062,8 +1062,8 @@ function blockHtml(b,mi,bi){
   if(b.type==='perfumes')return`<div class="bcard"><h4>${esc(b.title)}</h4>${b.items.map((it,ii)=>{const mine=findDup(it);return`<div class="prow"><div class="txt"><b>${esc(it.name)}</b><span class="sub">${esc(it.brand)}</span><div style="font-size:13.5px;margin-top:2px">${esc(it.reason)}</div></div>${mine?`<button class="sbtn" type="button" data-goto="${esc(mine.id)}">Ver</button>`:`<button class="sbtn" type="button" data-ask="Agregá ${esc(it.brand+' '+it.name)} a mis deseados">+ Deseados</button>`}</div>`}).join('')}</div>`;
   if(b.type==='add'){
     const where=b.list==='own'?'Colección':'Deseados';
-    const st=b.status==='done'?`<span class="badge good">Agregado</span>`:b.status==='dup'?`<span class="badge">Ya lo tenías</span>`:b.status==='error'?`<button class="sbtn" type="button" data-addq data-msg="${mi}" data-blk="${bi}">Reintentar</button>`:`<span class="wait" style="margin:0"><svg class="pf think" width="24" height="24"><use href="#pf"/></svg>Buscando…</span>`;
-    return`<div class="bcard"><div class="prow">${b.id&&byId(b.id)?photo(byId(b.id)):''}<div class="txt"><b>${esc(b.name||b.query)}</b><span class="sub">${b.status==='error'?esc(b.error||'No pude agregarlo'):`A ${where}`}</span></div>${st}</div>${b.id&&byId(b.id)?`<button class="link" type="button" data-goto="${esc(b.id)}">Ver ficha</button>`:''}</div>`;
+    const st=b.status==='ask'?`<button class="sbtn" type="button" data-addq data-msg="${mi}" data-blk="${bi}">Agregar</button>`:b.status==='done'?`<span class="badge good">Agregado</span>`:b.status==='dup'?`<span class="badge">Ya lo tenías</span>`:b.status==='error'?`<button class="sbtn" type="button" data-addq data-msg="${mi}" data-blk="${bi}">Reintentar</button>`:`<span class="wait" style="margin:0"><svg class="pf think" width="24" height="24"><use href="#pf"/></svg>Buscando…</span>`;
+    return`<div class="bcard"><div class="prow">${b.id&&byId(b.id)?photo(byId(b.id)):''}<div class="txt"><b>${esc(b.name||b.query)}</b><span class="sub">${b.status==='error'?esc(b.error||'No pude agregarlo'):b.status==='ask'?`¿Lo agrego a ${where}?`:`A ${where}`}</span></div>${st}</div>${b.id&&byId(b.id)?`<button class="link" type="button" data-goto="${esc(b.id)}">Ver ficha</button>`:''}</div>`;
   }
   return'';
 }
@@ -1099,7 +1099,10 @@ async function sendChat(text){
     chat.push({role:'assistant',blocks});
   }catch(e){chat.push({role:'assistant',blocks:[{type:'text',text:e.message}]})}
   chatBusy=false;saveChat();drawChat();
-  const mi=chat.length-1;(chat[mi].blocks||[]).forEach((b,bi)=>{if(b.type==='add'&&!b.status)chatAdd(mi,bi)});
+  // Add automatically only when the user's own message asks for it (max 2); otherwise ask to confirm,
+  // so text read on the web can never add perfumes on its own.
+  const mi=chat.length-1,wants=/agreg|añad|sum[aá]|carg|guard|alta|pon[eé]|anot/i.test(text);let auto=0;
+  (chat[mi].blocks||[]).forEach((b,bi)=>{if(b.type!=='add'||b.status)return;if(wants&&auto<2){auto++;chatAdd(mi,bi)}else b.status='ask'});saveChat();drawChat();
 }
 async function chatAdd(mi,bi){
   const b=chat[mi]?.blocks?.[bi];if(!b)return;b.status='';b.error='';drawChat();
