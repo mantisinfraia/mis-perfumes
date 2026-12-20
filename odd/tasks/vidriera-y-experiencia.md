@@ -15,6 +15,7 @@ Objective: interactive "Para vos" stats, chat fixes and cheaper models (done), t
 - S10 «mejoremos la estética, la hagamos más minimalista y más tipo vidrio líquido de lo que es el menú de navegación.»
 - S11 «y por algun motivo no se escucha la voz de perfumito»
 - S12 «sigue sin escucharse»
+- S13 «cuando se selecciona en el menú de navegación la opción de comparar. Es como que el globito líquido se sobresale de la barra.»
 
 ## Tasks
 - [x] T1 S1 inline: tappable stat tiles, radar labels, family bars, season donut, repeated-notes cloud, longest-lasting bars; drill-down sheet with filter, strength bars, links to detail, note and Perfumito.
@@ -29,6 +30,7 @@ Objective: interactive "Para vos" stats, chat fixes and cheaper models (done), t
 - [x] T11 S10 inline: tab bar as a floating liquid-glass capsule (blur + saturation, specular rim, tint glow) with a glass lens that slides and squashes under the active tab; dark-mode variant; bubble raised above it.
 - [x] T12 S11 inline: Safari drops speech queued right after cancel(); speak() now cancels, waits 220 ms (600 ms after the mic) and only then queues; unlock uses a real silent word; stale end events ignored.
 - [x] T13 S12 inline: navigator.audioSession 'playback' (sounds with the silent switch on, iOS 17+; 'play-and-record' while listening), a notice when speech never starts (3 s), and Ajustes › Probar la voz with diagnostics (Spanish voices, audio mode, installed app). User test result: «voces en espanol: 0 modo audio playback appistalada» → the installed app has no voices. Interview: «Sin voz por ahora» → speaker toggle, Escuchar buttons and voice test removed; reading code dormant behind SPEAK_OUT; dictation kept.
+- [x] T14 S13 inline (hotfix): at rest the lens fits (measured 5 px inside); the overshoot easing grows with distance, so the two-slot jump to Comparar plus the 1.22 squash spilled past the edge. Lens clipped by the capsule (overflow:hidden), overshoot 1.35→1.12, squash 1.22→1.1.
 - [x] T8 S7 inline: Tips as illustrated cards by topic; "Lo que dice la gente" with a sentiment meter and quote cards; staggered reveal.
 
 ## Log
