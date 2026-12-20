@@ -75,8 +75,7 @@ const SAVE_TOOL = {
 
 const clamp = (v, lo, hi) => (typeof v === "number" && isFinite(v) && v > 0 ? Math.min(hi, Math.max(lo, Math.round(v * 10) / 10)) : null);
 
-// Failed attempts per IP, per warm instance. The real defence is a long random passcode
-// (enforced below) plus a spend limit on the Anthropic workspace.
+// Failed attempts per IP, per warm instance, plus a spend limit on the Anthropic workspace.
 const failures = new Map();
 const MAX_FAILURES = 5, WINDOW_MS = 15 * 60 * 1000;
 function blocked(ip) {
@@ -89,7 +88,7 @@ function fail(ip) {
   else f.count++;
 }
 
-const MIN_PASSCODE = 24;
+const MIN_PASSCODE = 8;
 function passcodeOk(given) {
   const want = process.env.LOOKUP_PASSCODE || "";
   if (want.length < MIN_PASSCODE || typeof given !== "string") return false;

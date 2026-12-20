@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f8f1e8">
-<meta name="app-version" content="20261220041607">
+<meta name="app-version" content="20261220042451">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Perfumes">
@@ -277,7 +277,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
     <label class="field">¿Qué perfume es?<input class="input" id="aQuery" type="text" maxlength="120" placeholder="Ej.: Afnan Supremacy Not Only Intense" autocomplete="off" enterkeyhint="search"></label>
     <div class="field"><span>Va a</span><div class="seg" role="group" aria-label="Destino"><button type="button" data-dest="wish" aria-pressed="true">Deseados</button><button type="button" data-dest="got" aria-pressed="false">Colección</button></div></div>
     <p class="note">La IA lo busca en Fragrantica y completa marca, acordes, duración, proyección, notas y foto. Tarda hasta un minuto.</p>
-    <div class="callout" id="aSetup" hidden>Falta configurar el buscador con IA.<button class="btn main" type="button" id="aGoSet">Configurar</button></div>
+    <div class="callout" id="aSetup" hidden><label class="field" style="color:var(--ink)">Clave del buscador <small>(se pide una sola vez en este dispositivo)</small><input class="input" id="aPass" type="password" autocomplete="off"></label></div>
     <p class="err" id="aErr" role="alert"></p>
     <button class="btn main wide" id="aFind" type="submit"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9l-4.7 1.8L12 15.5l-1.8-4.7L5.5 9l4.7-1.3z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>Buscar y completar</button>
     <button class="link" id="aManual" type="button">Prefiero cargarlo a mano</button>
@@ -311,7 +311,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
   <div class="panel">
     <h4>Buscador con IA</h4>
     <label class="field">Dirección del servidor<input class="input" id="sUrl" type="url" inputmode="url" autocomplete="off" spellcheck="false"></label>
-    <label class="field">Clave del buscador<input class="input" id="sPass" type="password" autocomplete="off" placeholder="La que cargaste en Vercel"></label>
+    <label class="field">Clave del buscador<input class="input" id="sPass" type="password" autocomplete="off" placeholder="Clave de acceso"></label>
     <p class="note">Se guarda solo en este dispositivo. La key de Claude nunca pasa por la app.</p>
   </div>
   <button class="btn main wide" type="submit">Guardar</button>
@@ -590,7 +590,7 @@ $('undoBtn').onclick=async()=>{const f=undo;undo=null;$('toast').hidden=true;if(
 
 /* AI lookup */
 const cfg=()=>({url:(localStorage.getItem('mp-api')||DEFAULT_API).replace(/\/+$/,''),pass:localStorage.getItem('mp-pass')||''});
-const ERRORS={passcode:'La clave del buscador no es correcta. Revisala en Ajustes.',not_configured:'El servidor todavía no tiene cargada la key de Claude o la clave.',bad_key:'La key de Claude del servidor no es válida.',not_found:'No encontré ese perfume. Probá con la marca y el nombre completo.',rate_limit:'Demasiadas búsquedas seguidas. Esperá un minuto.',query:'Escribí el nombre del perfume.'};
+const ERRORS={passcode:'La clave del buscador no es correcta. Probá de nuevo.',not_configured:'El servidor todavía no tiene cargada la key de Claude o la clave.',bad_key:'La key de Claude del servidor no es válida.',not_found:'No encontré ese perfume. Probá con la marca y el nombre completo.',rate_limit:'Demasiadas búsquedas seguidas. Esperá un minuto.',query:'Escribí el nombre del perfume.'};
 async function lookup(q){
   const {url,pass}=cfg();if(!pass)throw new Error('setup');
   let r;
@@ -623,13 +623,13 @@ function openAdd(){
 }
 function drawDest(){document.querySelectorAll('[data-dest]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.dest===dest))}
 document.querySelectorAll('[data-dest]').forEach(b=>b.onclick=()=>{dest=b.dataset.dest;drawDest()});
-$('aGoSet').onclick=()=>{$('dAdd').close();openSettings()};
+
 $('aManual').onclick=()=>{const n=$('aQuery').value.trim();$('dAdd').close();openEdit(null,{name:n,got:dest==='got'})};
 const newBase=()=>({id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),order:Math.max(-1,...items.map(p=>p.order))+1,created:Date.now(),src:'',tint:'#e8d5c0',notes:'',got:dest==='got'});
 $('addForm').addEventListener('submit',async e=>{
   e.preventDefault();const q=$('aQuery').value.trim();
   if(q.length<3){$('aErr').textContent=ERRORS.query;return}
-  if(!cfg().pass){$('aSetup').hidden=false;return}
+  if(!cfg().pass){const pw=$('aPass').value.trim();if(!pw){$('aSetup').hidden=false;$('aErr').textContent='Poné la clave del buscador.';$('aPass').focus();return}localStorage.setItem('mp-pass',pw);$('aSetup').hidden=true}
   $('aErr').textContent='';$('addStep1').hidden=true;$('addWait').hidden=false;
   const msgs=['Buscando en Fragrantica…','Leyendo acordes y votos de duración…','Armando la pirámide de notas…','Bajando la foto del frasco…'];let mi=0;
   $('aWaitMsg').textContent=msgs[0];const ti=setInterval(()=>{mi=Math.min(msgs.length-1,mi+1);$('aWaitMsg').textContent=msgs[mi]},9000);
@@ -646,6 +646,7 @@ $('addForm').addEventListener('submit',async e=>{
     $('aEditFirst').onclick=()=>{$('dAdd').close();openEdit(null,found)};
     $('aAgain').onclick=openAdd;
   }catch(err){
+    if(err.message===ERRORS.passcode){localStorage.removeItem('mp-pass');$('aPass').value='';$('aSetup').hidden=false}
     $('addWait').hidden=true;$('addStep1').hidden=false;$('aErr').textContent=err.message==='setup'?ERRORS.not_configured:err.message;
   }finally{clearInterval(ti)}
 });
