@@ -1,0 +1,424 @@
+Bergamot
+Lemon
+Lime
+Orange
+Bitter Orange
+Blood Orange
+Mandarin Orange
+Tangerine
+Grapefruit
+Pink Grapefruit
+Yuzu
+Citron
+Kumquat
+Clementine
+Pomelo
+Petitgrain
+Neroli
+Orange Blossom
+Lemon Verbena
+Lemongrass
+Litsea Cubeba
+Calamansi
+Finger Lime
+Citruses
+Apple
+Green Apple
+Red Apple
+Pear
+Peach
+Apricot
+Plum
+Cherry
+Black Cherry
+Raspberry
+Strawberry
+Blackberry
+Blueberry
+Black Currant
+Red Currant
+Gooseberry
+Fig
+Fig Leaf
+Pineapple
+Mango
+Passionfruit
+Lychee
+Coconut
+Banana
+Melon
+Watermelon
+Pomegranate
+Quince
+Grape
+Guava
+Papaya
+Kiwi
+Date
+Prune
+Cranberry
+Rhubarb
+Nectarine
+Red Berries
+Forest Fruits
+Tropical Fruits
+Fruity Notes
+Rose
+Damask Rose
+Bulgarian Rose
+Turkish Rose
+Rose de Mai
+Taif Rose
+Centifolia Rose
+Jasmine
+Jasmine Sambac
+Tuberose
+Gardenia
+Ylang-Ylang
+Frangipani
+Magnolia
+Lily
+Lily-of-the-Valley
+Peony
+Violet
+Violet Leaf
+Iris
+Orris Root
+Heliotrope
+Lavender
+Lavandin
+Geranium
+Freesia
+Lotus
+Water Lily
+Carnation
+Mimosa
+Osmanthus
+Honeysuckle
+Lilac
+Hyacinth
+Narcissus
+Daffodil
+Orchid
+Cyclamen
+Gardenia
+Hibiscus
+Chamomile
+Champaca
+Cherry Blossom
+Cotton Flower
+Plumeria
+Tiare Flower
+Linden Blossom
+Acacia
+Wisteria
+Sweet Pea
+Elderflower
+Marigold
+Saffron
+Cassie
+Broom
+Clary Sage
+Sage
+Rosemary
+Basil
+Mint
+Peppermint
+Spearmint
+Thyme
+Tarragon
+Artemisia
+Wormwood
+Absinthe
+Marjoram
+Oregano
+Bay Leaf
+Myrtle
+Juniper
+Juniper Berries
+Eucalyptus
+Tea
+Green Tea
+Black Tea
+Mate
+Galbanum
+Grass
+Green Notes
+Bamboo
+Ivy
+Tomato Leaf
+Cucumber
+Aloe Vera
+Fennel
+Angelica
+Coriander
+Dill
+Parsley
+Shiso
+Davana
+Pepper
+Black Pepper
+Pink Pepper
+Sichuan Pepper
+White Pepper
+Cardamom
+Cinnamon
+Clove
+Nutmeg
+Ginger
+Cumin
+Caraway
+Star Anise
+Anise
+Licorice
+Turmeric
+Allspice
+Elemi
+Mace
+Juniper
+Chili Pepper
+Spicy Notes
+Vanilla
+Bourbon Vanilla
+Madagascar Vanilla
+Tonka Bean
+Caramel
+Praline
+Honey
+Chocolate
+Dark Chocolate
+Cacao
+Coffee
+Almond
+Bitter Almond
+Hazelnut
+Pistachio
+Chestnut
+Walnut
+Sugar
+Brown Sugar
+Cotton Candy
+Marshmallow
+Toffee
+Butterscotch
+Milk
+Cream
+Whipped Cream
+Butter
+Rice
+Bread
+Cookie
+Maple
+Popcorn
+Gingerbread
+Meringue
+Nougat
+Candied Fruits
+Dulce de Leche
+Benzoin
+Labdanum
+Myrrh
+Olibanum
+Incense
+Frankincense
+Opoponax
+Peru Balsam
+Tolu Balsam
+Copaiba
+Styrax
+Elemi Resin
+Amber
+Ambergris
+Ambroxan
+Ambrette
+Musk
+White Musk
+Cashmeran
+Civet
+Castoreum
+Hyraceum
+Animalic Notes
+Sandalwood
+Australian Sandalwood
+Cedar
+Virginia Cedar
+Atlas Cedar
+Vetiver
+Haitian Vetiver
+Patchouli
+Oud
+Agarwood
+Guaiac Wood
+Oakmoss
+Moss
+Birch
+Birch Tar
+Cypress
+Pine
+Fir
+Fir Balsam
+Spruce
+Rosewood
+Ebony Wood
+Teak Wood
+Mahogany
+Cashmere Wood
+Papyrus
+Cypriol
+Nagarmotha
+Oak
+Driftwood
+Palo Santo
+Hinoki
+Woody Notes
+Leather
+Suede
+Tobacco
+Tobacco Leaf
+Hay
+Tobacco Blossom
+Smoke
+Cade Oil
+Tar
+Rum
+Whiskey
+Cognac
+Brandy
+Wine
+Red Wine
+Champagne
+Gin
+Vodka
+Beer
+Bourbon
+Liquor
+Sea Notes
+Sea Salt
+Salt
+Seaweed
+Calone
+Aquatic Notes
+Water Notes
+Ozonic Notes
+Rain
+Petrichor
+Mineral Notes
+Metallic Notes
+Flint
+Iodine
+Driftwood
+Aldehydes
+Iso E Super
+Hedione
+Cetalox
+Norlimbanol
+Javanol
+Ebanol
+Sylkolide
+Habanolide
+Helvetolide
+Galaxolide
+Ethyl Maltol
+Coumarin
+Ozone
+Akigalawood
+Clearwood
+Cashmeran
+Muscenone
+Orcanox
+Pear Blossom
+Apple Blossom
+Peach Blossom
+Orange Leaf
+Lemon Leaf
+Mandarin Leaf
+Blackcurrant Bud
+Violet Leaf
+Fig Tree
+Cassis
+Vanilla Orchid
+Iris Root
+Orris Butter
+Rose Absolute
+Jasmine Absolute
+Immortelle
+Helichrysum
+Lentisk
+Mastic
+Cistus
+Rockrose
+Ginger Lily
+Pimento
+Bay
+Saffron Crocus
+Tuberose Absolute
+Mimosa Absolute
+Cocoa Butter
+Sesame
+Mushroom
+Truffle
+Earthy Notes
+Soil Tincture
+Beeswax
+Paper
+Ink
+Pencil Shavings
+Gunpowder
+Lipstick
+Powdery Notes
+Talc
+Soap
+Clean Linen
+Laundry
+Cotton
+Silk
+Velvet
+Skin Musk
+Sweet Notes
+Fresh Notes
+Floral Notes
+White Flowers
+Citrus Notes
+Cola
+Lemonade
+Cocktail
+Mojito
+Pina Colada
+Bubble Gum
+Candy Apple
+Red Fruits
+Black Fruits
+Cherry Liqueur
+Plum Liqueur
+Coffee Liqueur
+Absolute of Cacao
+Tonka Absolute
+Vanilla Absolute
+Sandalwood Mysore
+Agarwood Smoke
+Cedarwood Atlas
+Guaiacwood
+Amyris
+Massoia
+Sea Water
+Beach Sand
+Sun Notes
+Tiare
+Monoi Oil
+Heliotropin
+Lactones
+Peach Lactone
+Coconut Milk
+Almond Milk
+Pistachio Cream
+Chestnut Cream
+Hazelnut Praline
+Salted Caramel
+Burnt Sugar
+Smoked Wood
+Charred Wood
+Leather Accord
+Tobacco Accord
+Amber Accord
+Oriental Notes
+Gourmand Notes
