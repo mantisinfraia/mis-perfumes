@@ -23,6 +23,11 @@ export async function db() {
     await sql`CREATE TABLE IF NOT EXISTS perfume_similar (
       perfume text NOT NULL REFERENCES perfumes(slug) ON DELETE CASCADE,
       other text NOT NULL, PRIMARY KEY (perfume, other))`;
+    await sql`ALTER TABLE notes ADD COLUMN IF NOT EXISTS kind text NOT NULL DEFAULT ''`;
+    // The user's own collection (what lives in the phone's IndexedDB), one row per perfume.
+    // "updated" is the client's millisecond clock: the newest write wins; deletions are kept as tombstones.
+    await sql`CREATE TABLE IF NOT EXISTS collection (
+      id text PRIMARY KEY, data jsonb NOT NULL, updated bigint NOT NULL, deleted boolean NOT NULL DEFAULT false)`;
   })().catch((e) => {
     ready = null;
     throw e;
@@ -104,4 +109,38 @@ export async function searchCatalog({ text = "", accord = "", note = "", limit =
     console.error("searchCatalog", e.message);
     return { available: false, perfumes: [] };
   }
+}
+
+export async function pullCollection() {
+  const s = await db();
+  if (!s) return null;
+  return await s`SELECT id, data, updated, deleted FROM collection`;
+}
+
+// Upserts only rows newer than what is stored, so an old device can never overwrite newer data.
+export async function pushCollection(rows) {
+  const s = await db();
+  if (!s) return null;
+  let n = 0;
+  for (const r of rows) {
+    const res = await s`INSERT INTO collection (id, data, updated, deleted)
+      VALUES (${r.id}, ${JSON.stringify(r.data || {})}, ${r.updated}, ${!!r.deleted})
+      ON CONFLICT (id) DO UPDATE SET data = EXCLUDED.data, updated = EXCLUDED.updated, deleted = EXCLUDED.deleted
+      WHERE collection.updated < EXCLUDED.updated RETURNING id`;
+    n += res.length;
+  }
+  return n;
+}
+
+// One-off load of the shipped library (data/notes.json) into the catalog.
+export async function importNotes(notes) {
+  const s = await db();
+  if (!s) return null;
+  for (const n of notes) {
+    await s`INSERT INTO notes (slug, es, en, family, kind, description, image, updated_at)
+      VALUES (${n.s}, ${n.es}, ${n.en}, ${n.f || ""}, ${n.k || ""}, ${n.d || ""}, ${n.i || ""}, now())
+      ON CONFLICT (slug) DO UPDATE SET es = EXCLUDED.es, en = EXCLUDED.en, family = EXCLUDED.family, kind = EXCLUDED.kind,
+        description = EXCLUDED.description, image = EXCLUDED.image, updated_at = now()`;
+  }
+  return notes.length;
 }

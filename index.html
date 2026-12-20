@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f6f1ea" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#100d0b" media="(prefers-color-scheme: dark)">
-<meta name="app-version" content="20261220183037">
+<meta name="app-version" content="20261220184807">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Perfumes">
@@ -748,8 +748,46 @@ function tx(mode,fn){return new Promise((ok,ko)=>{if(!idb)return ok();const t=id
 const getAll=()=>tx('readonly',s=>s.getAll());
 const put=p=>tx('readwrite',s=>s.put(p));
 const del=id=>tx('readwrite',s=>s.delete(id));
-async function save(p){const i=items.findIndex(x=>x.id===p.id);if(i<0)items.push(p);else items[i]=p;await put(p);render()}
-async function remove(id){items=items.filter(x=>x.id!==id);await del(id);render()}
+async function save(p){p.updated=Date.now();const i=items.findIndex(x=>x.id===p.id);if(i<0)items.push(p);else items[i]=p;await put(p);markDirty(p.id);render()}
+async function remove(id){items=items.filter(x=>x.id!==id);await del(id);tombs[id]=Date.now();saveTombs();markDirty(id);render()}
+
+/* cloud copy of the collection (Postgres through /api/collection): pulled on open, every change pushed.
+   The newest change of each perfume wins; deleted perfumes travel as tombstones. Without a database or a
+   passcode the app simply keeps working on the phone. */
+let dirty=new Set(JSON.parse(localStorage.getItem('mp-dirty')||'[]')),tombs=JSON.parse(localStorage.getItem('mp-tombs')||'{}'),pushT=0,cloudOn=null;
+const saveTombs=()=>{try{localStorage.setItem('mp-tombs',JSON.stringify(tombs))}catch(e){}};
+function markDirty(id){dirty.add(id);try{localStorage.setItem('mp-dirty',JSON.stringify([...dirty]))}catch(e){}clearTimeout(pushT);pushT=setTimeout(pushCloud,2000)}
+const blobUrl=b=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>ok('');r.readAsDataURL(b)});
+async function toRow(id){
+  const p=byId(id);if(!p)return{id,data:{},updated:tombs[id]||Date.now(),deleted:true};
+  const {blob,...data}=p;if(blob&&blob.size<650000)data.photo=await blobUrl(blob);
+  return{id,data,updated:p.updated||Date.now(),deleted:false};
+}
+async function pushCloud(){
+  if(cloudOn===false||!cfg().pass||!dirty.size)return;
+  const ids=[...dirty];
+  try{for(let i=0;i<ids.length;i+=4){const rows=await Promise.all(ids.slice(i,i+4).map(toRow));const j=await api('/api/collection',{op:'push',rows});if(!j.available){cloudOn=false;return}cloudOn=true;rows.forEach(r=>dirty.delete(r.id))}
+    localStorage.setItem('mp-dirty',JSON.stringify([...dirty]))}catch(e){}
+}
+async function pullCloud(){
+  if(!cfg().pass)return;
+  let j;try{j=await api('/api/collection',{op:'pull'})}catch(e){return}
+  if(!j.available){cloudOn=false;return}cloudOn=true;
+  const remote=new Map(j.rows.map(r=>[r.id,r]));let changed=false;
+  for(const r of j.rows){
+    const local=byId(r.id),lu=local?.updated||0,ru=Number(r.updated);
+    if(r.deleted){if(local&&ru>=lu){items=items.filter(x=>x.id!==r.id);await del(r.id);changed=true}continue}
+    if(!local&&tombs[r.id]>=ru)continue;
+    if(!local||ru>lu){const {photo,...d}=r.data;const p={...d,updated:ru};
+      if(photo){try{p.blob=await (await fetch(photo)).blob()}catch(e){}}else if(local?.blob)p.blob=local.blob;
+      const i=items.findIndex(x=>x.id===p.id);if(i<0)items.push(p);else items[i]=p;await put(p);changed=true}
+  }
+  // whatever this phone has that the cloud lacks (or has older) goes up
+  for(const p of items){const r=remote.get(p.id);if(!r||(p.updated||0)>Number(r.updated))dirty.add(p.id)}
+  for(const id of Object.keys(tombs)){const r=remote.get(id);if(!r||(!r.deleted&&tombs[id]>Number(r.updated)))dirty.add(id)}
+  if(changed)render();
+  await pushCloud();
+}
 const byId=id=>items.find(p=>p.id===id);
 function srcOf(p){if(p.blob){if(!urls[p.id]||urls[p.id].b!==p.blob)urls[p.id]={b:p.blob,u:URL.createObjectURL(p.blob)};return urls[p.id].u}return p.src||''}
 
@@ -874,7 +912,7 @@ function render(){
 let animRows=true;
 
 /* reorder: up/down buttons and drag by the handle */
-async function setOrder(ids){const wish=ids.map(byId);for(const [i,p] of wish.entries()){if(p.order!==i){p.order=i;await put(p)}}render()}
+async function setOrder(ids){const wish=ids.map(byId);for(const [i,p] of wish.entries()){if(p.order!==i){p.order=i;p.updated=Date.now();await put(p);markDirty(p.id)}}render()}
 function wishIds(){return items.filter(p=>!p.got).sort((a,b)=>a.order-b.order).map(p=>p.id)}
 function move(id,d){const ids=wishIds(),i=ids.indexOf(id),j=i+d;if(j<0||j>=ids.length)return;[ids[i],ids[j]]=[ids[j],ids[i]];setOrder(ids)}
 let drag=null;
@@ -1544,7 +1582,7 @@ async function applyData(all){
   try{localStorage.setItem('mis-perfumes-seeded',JSON.stringify(SEED.map(p=>p.id)))}catch(e){}
   await Promise.all([applyData(all),loadNoteLib()]);
   items=all;render();setTimeout(()=>$('splash')?.remove(),1300);
-  setTimeout(()=>refreshMany(true),2500);
+  setTimeout(async()=>{await pullCloud();refreshMany(true)},1500);
   if(!idb)toast('Este navegador no deja guardar: los cambios se pierden al cerrar.');
 })();
 }

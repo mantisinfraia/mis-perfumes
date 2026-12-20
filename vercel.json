@@ -1,1 +1,1 @@
-{"functions":{"api/lookup.js":{"maxDuration":120},"api/notes.js":{"maxDuration":90},"api/chat.js":{"maxDuration":90}}}
+{"functions":{"api/lookup.js":{"maxDuration":120},"api/notes.js":{"maxDuration":90},"api/notes-batch.js":{"maxDuration":170},"api/chat.js":{"maxDuration":90},"api/collection.js":{"maxDuration":60}}}
