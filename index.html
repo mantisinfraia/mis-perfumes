@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f8f1e8">
-<meta name="app-version" content="20261218205510">
+<meta name="app-version" content="20261220041417">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Perfumes">
@@ -540,7 +540,7 @@ function drawDetail(){
     ${pyr&&p.accords?.length?`<button class="btn" type="button" data-refresh="${esc(p.id)}">Actualizar con IA</button>`:''}
     <button class="btn danger" type="button" data-del="${esc(p.id)}">Eliminar</button>
   </div>
-  ${p.url?`<a class="ext" href="${esc(p.url)}" target="_blank" rel="noopener">Ver en Fragrantica<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></a>`:''}`;
+  ${/^https:\/\/([a-z0-9-]+\.)*fragrantica\.com\//i.test(p.url||'')?`<a class="ext" href="${esc(p.url)}" target="_blank" rel="noopener">Ver en Fragrantica<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></a>`:''}`;
 }
 
 /* actions */

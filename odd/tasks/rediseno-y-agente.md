@@ -12,14 +12,16 @@ Objective: rebuild the UX/UI of the perfumes app, add a next-purchase system and
 ## Tasks
 
 - [x] T1 PRODUCT.md and this document (S1–S4), inline.
-- [ ] T2 Visual direction chosen with the user (S1), inline.
-- [ ] T3 New UI: list, detail, compare, add/edit (S1), inline.
-- [ ] T4 Next purchase ranking and suggestion (S2), inline.
-- [ ] T5 Vercel function `api/lookup` with Claude + web search, passcode (S3, S4), inline. Risk: item 2 (credentials).
-- [ ] T6 Add-by-name in the app wired to the function; settings for function URL and passcode (S3), inline.
+- [x] T2 Visual direction chosen with the user (S1), inline. Chosen: warm consumer app (decision page, seed 6affe817).
+- [x] T3 New UI: list, detail, compare, add/edit (S1), inline. Commit 08801f6 (local).
+- [x] T4 Next purchase ranking and suggestion (S2), inline. Commit 08801f6.
+- [~] T5 Vercel function `api/lookup` with Claude + web search, passcode (S3, S4), inline. Risk: item 2 (credentials). Code in 08801f6; not deployed yet.
+- [x] T6 Add-by-name in the app wired to the function; settings for function URL and passcode (S3), inline. Commit 08801f6.
 - [ ] T7 Publish and verify on the deployed page and the deployed function (S1–S3).
 
 ## Log
 
 - L1 (20/12/2026) User request, verbatim: «neceisot que le hagas un reffactor completo a la ux ui de la app de los perfuimes, es sumamente dificil de usar, no es nada moderna ni estetica, y quitale esa colrimetria horrible, usa las skills ux ui que tiemos ene l workspace de amtnis por ejemplo par ahacerlo mucho mejor,n ademas quiero un sistema para selecdiconar cual quiero que sea mi proxima compra y no quiero estar teneindo q dar de atla yo a mano los perfumes con sus caracteristicas , duracion, notas, etc. para lo cual se me ocurrio q quizas convenga hacerlo con IA a eso, con un agente q complete todo eso basandose en fragantica, podemos usar una key de mi worlkpace de mantis  puedo crear un nuevo espacio de trabajo para esta app y una nueva key»
 - L2 (20/12/2026) Interview answers: Vercel function (recommended); ranking + suggestion; all four pain points; iPhone installed.
+- L4 (20/12/2026) Security review fixes: Fragrantica URL validated on server and client; passcode must be 24+ chars; 5 failed attempts per IP lock it for 15 minutes (per warm instance). Guard paths checked with a local harness: not_configured, 401, 429 after 5 failures, 400 short query, bad_key, CORS only for mantisinfraia.github.io.
+- L3 (20/12/2026) Built and checked locally with Playwright screenshots (mobile 390 and desktop 1280): home, next-purchase insight, detail, compare, sorting, add, edit. No JS errors besides version.json over file://. Impeccable detector: 0 findings. Finish reviewer and documenter ran inline (no subagent type available). Fragrantica pages answer 403 to direct fetches; bottle images on fimgs.net answer 200, so the agent falls back to search snippets or Parfumo and the function downloads the image itself. Structured outputs are incompatible with web-search citations, so the agent returns its data through a strict `save_perfume` tool.

@@ -75,14 +75,38 @@ const SAVE_TOOL = {
 
 const clamp = (v, lo, hi) => (typeof v === "number" && isFinite(v) && v > 0 ? Math.min(hi, Math.max(lo, Math.round(v * 10) / 10)) : null);
 
+// Failed attempts per IP, per warm instance. The real defence is a long random passcode
+// (enforced below) plus a spend limit on the Anthropic workspace.
+const failures = new Map();
+const MAX_FAILURES = 5, WINDOW_MS = 15 * 60 * 1000;
+function blocked(ip) {
+  const f = failures.get(ip);
+  return f && Date.now() - f.since < WINDOW_MS && f.count >= MAX_FAILURES;
+}
+function fail(ip) {
+  const f = failures.get(ip);
+  if (!f || Date.now() - f.since >= WINDOW_MS) failures.set(ip, { count: 1, since: Date.now() });
+  else f.count++;
+}
+
+const MIN_PASSCODE = 24;
 function passcodeOk(given) {
   const want = process.env.LOOKUP_PASSCODE || "";
-  if (!want || typeof given !== "string") return false;
+  if (want.length < MIN_PASSCODE || typeof given !== "string") return false;
   const a = Buffer.from(given), b = Buffer.from(want);
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
 // Bottle photo from Fragrantica's image host, returned inline so the app can process it.
+function fragranticaUrl(u) {
+  try {
+    const url = new URL(u);
+    return url.protocol === "https:" && /(^|\.)fragrantica\.com$/.test(url.hostname) ? url.href : "";
+  } catch {
+    return "";
+  }
+}
+
 async function bottleImage(url) {
   const id = /-(\d+)\.html/.exec(url || "")?.[1];
   if (!id) return null;
@@ -138,14 +162,21 @@ export default async function handler(req, res) {
   }
   if (req.method === "OPTIONS") return res.status(204).end();
   if (req.method !== "POST") return res.status(405).json({ error: "method" });
-  if (!process.env.ANTHROPIC_API_KEY || !process.env.LOOKUP_PASSCODE) return res.status(500).json({ error: "not_configured" });
-  if (!passcodeOk(req.headers["x-passcode"])) return res.status(401).json({ error: "passcode" });
+  if (!process.env.ANTHROPIC_API_KEY || (process.env.LOOKUP_PASSCODE || "").length < MIN_PASSCODE) return res.status(500).json({ error: "not_configured" });
+  const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "unknown";
+  if (blocked(ip)) return res.status(429).json({ error: "rate_limit" });
+  if (!passcodeOk(req.headers["x-passcode"])) {
+    fail(ip);
+    return res.status(401).json({ error: "passcode" });
+  }
+  failures.delete(ip);
 
   const query = String(req.body?.query || "").trim().slice(0, 120);
   if (query.length < 3) return res.status(400).json({ error: "query" });
 
   try {
     const d = await lookup(query);
+    const url = fragranticaUrl(d.fragrantica_url);
     if (!d.found) return res.status(404).json({ error: "not_found" });
     const accords = (d.accords || [])
       .filter((a) => a && a.name)
@@ -163,10 +194,9 @@ export default async function handler(req, res) {
       seasons: d.seasons || [],
       inspiredBy: d.inspired_by || "",
       summary: d.summary || "",
-      url: d.fragrantica_url || "",
-      sources: d.sources || [],
+      url,
       confidence: d.confidence,
-      image: await bottleImage(d.fragrantica_url),
+      image: await bottleImage(url),
     });
   } catch (err) {
     if (err instanceof Anthropic.AuthenticationError) return res.status(500).json({ error: "bad_key" });
