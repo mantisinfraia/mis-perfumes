@@ -14,16 +14,17 @@ Objective: refresh every perfume with the new lookup, show whole bottle photos, 
 
 ## Tasks
 
-- [ ] T1 S5: notes library: note list + one-off batch descriptions + Wikimedia images -> data/notes.json (inline)
-- [ ] T2 S1: refresh the 18 built-in perfumes with the deployed lookup -> data/perfumes.json + whole bottle photos; in-app "Actualizar todos" (inline)
-- [ ] T3 S2: no white-cut on bottle photos; light tile + multiply blend (inline)
-- [ ] T4 S6: visual pyramid with time slider (inline)
-- [ ] T5 S3: living Perfumito (states, gestures, reactions) (inline)
-- [ ] T6 S4: voice: speech recognition + spoken replies + conversation mode (inline)
-- [ ] T7 S7: navigation experience (view transitions, ambient tint, polish) (inline)
-- [ ] T8 Publish, deploy, verify (all S)
+- [x] T1 S5: notes library: note list + one-off batch descriptions + Wikimedia images -> data/notes.json (inline)
+- [x] T2 S1: refresh the 18 built-in perfumes with the deployed lookup -> data/perfumes.json + whole bottle photos; in-app "Actualizar todos" (inline)
+- [x] T3 S2: no white-cut on bottle photos; light tile + multiply blend (inline)
+- [x] T4 S6: visual pyramid with time slider (inline)
+- [x] T5 S3: living Perfumito (states, gestures, reactions) (inline)
+- [x] T6 S4: voice: speech recognition + spoken replies + conversation mode (inline)
+- [x] T7 S7: navigation experience (view transitions, ambient tint, polish) (inline)
+- [x] T8 Publish, deploy, verify (all S)
 
 ## Log
 
 - L1 (20/12/2026) User, verbatim: «Necesito que, primero que todo, que dadas las nuevas skills y el nuevo conocimiento, tú dejes todos los datos de los perfumes actualizados con todos estos nuevos conocimientos que tenemos, porque quedaron viejos de la gente anterior. Además, ojo, porque las imágenes de los perfumes se están cortando, no parecen completas. Quiero que Perfumito sea mucho más elaborado, o sea, que se tenga movilidad, que se mueva, que reaccione, al igual que como lo hacen en los otros proyectos que tenemos en Mantis, y que también se pueda hablar con él por audio. También me gustaría que salgan absolutamente todas las imágenes de las notas. Capaz que lo correcto sería tener en nuestra base de datos todas las imágenes previamente y toda la info de las notas, para que la información inicial no tenga que implicar un gasto para la IA, sino que ya tenga la base y cualquier cosa cuando se abre el detalle de una nota ahí se le puede preguntar a Perfumito sobre ella, pero es importante que estén toda la información de las notas y todas las imágenes y que se vean bien las imágenes de las notas, tanto en la preview como en el detalle. Además me gustaría que sea un poco más visual el árbol de notas, en esta parte donde digamos de cada perfume, donde se explica la salida, el corazón y la base, que sea un poco más visual, más interactivo, más estético.»
 - L2 (20/12/2026) Interview: note photos from Wikimedia + own illustrations (bulk-copying Fragrantica's notes list would bypass its block; the permission system refused it). Perfumito reference: «me refiero a que la burbuja del agente tenga mas movimiento fluido y animaciones, al estilo de listito o menta». User, verbatim: «recuerda es una app de perfumes, debe ser toda una experiencia su navegacion, asique estas autorizado a hacer todos los cambios para mejorar aun mas la estetica». Cause of cut photos: the bundled seed images are tightly cropped at the source and the white-background removal erodes clear glass.
+- L3 (20/12/2026) Done. Commits: feat(api) batch notes endpoint (deployed dpl_3PY3dTXtGuEDYv3n7z4b9ivTZQ7R), 244c2fd (app: data/perfumes.json with the 18 built-in perfumes refreshed by the deployed lookup, 18 whole Fragrantica bottle photos img/*.jpg shown with multiply on a porcelain tile, data/notes.json with 437 notes explained by Claude once and 301 Wikipedia photos in img/notes, illustrated orbs for the rest, note sheet with photo hero and "Preguntale a Perfumito", time-slider pyramid, living Perfumito with states/gestures/sloshing liquid/drag to either side, voice via speech recognition es-AR + spoken replies, bottle morph with View Transitions, hero aura and parallax, "Actualizar con IA los que agregaste" in Ajustes), and a visual fix commit. Photo review: 7 unsuitable Wikipedia photos dropped (gin, vodka, bourbon, haitian vetiver, iris root, orris root, orris butter). Coverage: all 177 notes of the 18 perfumes resolve in the library (130 with photo). Live Playwright run on GitHub Pages, 390 px, light and dark: no page errors, 18/18 perfumes merged (synthesis, dataVer 2, jpg photos), pyramid autoplays to base, note sheet opens from the library with no AI call. Not verifiable by automation: speech recognition and spoken replies on the iPhone itself; user-added perfumes refresh only when the user taps the new button.
