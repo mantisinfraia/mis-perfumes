@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f6f1ea" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#100d0b" media="(prefers-color-scheme: dark)">
-<meta name="app-version" content="20261220192912">
+<meta name="app-version" content="20261220193051">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Perfumes">
@@ -380,7 +380,7 @@ textarea{min-height:90px;resize:vertical}
 .vcard .vdots{display:flex;gap:4px;margin-top:8px}
 .vcard .vdots i{width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 0 1.5px rgba(0,0,0,.25)}
 .vcard .vm{position:absolute;top:10px;right:10px;z-index:2;font-size:11.5px;font-weight:800;padding:4px 8px;border-radius:99px;color:#1a1410;background:color-mix(in srgb,var(--t) 40%,#fff3e3)}
-.vcard .vtag{position:absolute;top:10px;left:10px;z-index:2;font-size:10.5px;font-weight:700;padding:4px 7px;border-radius:99px;color:#fff;background:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.vcard .vtag{position:absolute;top:10px;left:10px;z-index:2;font-size:10.5px;font-weight:700;padding:4px 7px;border-radius:99px;color:#fff;background:rgba(30,22,16,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .vcard .vown{position:absolute;bottom:10px;right:10px;font-size:10.5px;font-weight:700;padding:3px 7px;border-radius:99px;color:#0e2a1a;background:#8fd8ab}
 /* quick compare sheet for a similar perfume */
 .simhero{position:relative;text-align:center;padding:10px 12px 18px;border-radius:24px;margin-bottom:12px;overflow:hidden;color:#fff;background:linear-gradient(180deg,color-mix(in srgb,var(--t) 30%,#1c1714),#120e0c)}
@@ -395,8 +395,8 @@ textarea{min-height:90px;resize:vertical}
 .vs{display:grid;gap:12px}
 .vs .vrow{display:grid;grid-template-columns:86px 1fr;gap:10px;align-items:center;font-size:13.5px}
 .vs .vbars{display:grid;gap:4px}
-.vs .vbars span{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--label2)}
-.vs .vbars span i{flex:none;height:8px;border-radius:4px;width:calc(var(--w)*1%);max-width:70%;background:var(--c);transform-origin:left;animation:barGrow .9s var(--spring) both}
+.vs .vbars span{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--label2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.vs .vbars span i{flex:none;height:8px;border-radius:4px;width:calc(var(--w)*1%);max-width:58%;background:var(--c);transform-origin:left;animation:barGrow .9s var(--spring) both}
 @media (prefers-reduced-motion:reduce){#detail .rv{opacity:1;transform:none;transition:none}.vcard .vbot img,.simhero img{animation:none}.vcard{transform:none}}
 .prompt{min-height:38px;padding:0 14px;border-radius:99px;background:var(--card);box-shadow:var(--shadow);font-size:14.5px;font-weight:500;color:var(--label)}
 
