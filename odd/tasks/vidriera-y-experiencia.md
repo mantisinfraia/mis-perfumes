@@ -28,7 +28,7 @@ Objective: interactive "Para vos" stats, chat fixes and cheaper models (done), t
 - [x] T10 S8 inline: every lookup stores photo + search aliases (perfumes.image, perfume_alias); /api/similar serves them without AI; the app fills unknown showcase names from the DB and looks up the rest in the background (max 8 a day).
 - [x] T11 S10 inline: tab bar as a floating liquid-glass capsule (blur + saturation, specular rim, tint glow) with a glass lens that slides and squashes under the active tab; dark-mode variant; bubble raised above it.
 - [x] T12 S11 inline: Safari drops speech queued right after cancel(); speak() now cancels, waits 220 ms (600 ms after the mic) and only then queues; unlock uses a real silent word; stale end events ignored.
-- [ ] T13 S12 inline: navigator.audioSession 'playback' (sounds with the silent switch on, iOS 17+; 'play-and-record' while listening), a notice when speech never starts (3 s), and Ajustes › Probar la voz with diagnostics (Spanish voices, audio mode, installed app). Pending: user test on the iPhone.
+- [x] T13 S12 inline: navigator.audioSession 'playback' (sounds with the silent switch on, iOS 17+; 'play-and-record' while listening), a notice when speech never starts (3 s), and Ajustes › Probar la voz with diagnostics (Spanish voices, audio mode, installed app). User test result: «voces en espanol: 0 modo audio playback appistalada» → the installed app has no voices. Interview: «Sin voz por ahora» → speaker toggle, Escuchar buttons and voice test removed; reading code dormant behind SPEAK_OUT; dictation kept.
 - [x] T8 S7 inline: Tips as illustrated cards by topic; "Lo que dice la gente" with a sentiment meter and quote cards; staggered reveal.
 
 ## Log

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f6f1ea" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#100d0b" media="(prefers-color-scheme: dark)">
-<meta name="app-version" content="20261220193929">
+<meta name="app-version" content="20261220195028">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Perfumes">
@@ -627,7 +627,6 @@ html.vting #app{transition:none}
 .vbar2 .wv{display:inline-flex;gap:3px;align-items:center;height:18px}
 .vbar2 .wv i{width:3px;height:100%;border-radius:2px;background:var(--tint);animation:wv .9s ease-in-out infinite;animation-delay:calc(var(--k)*-.15s)}
 @keyframes wv{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
-#chatVoice[aria-pressed=false]{opacity:.5}
 .say{display:inline-flex;align-items:center;gap:6px;justify-self:start;min-height:30px;padding:0 11px;border-radius:99px;background:var(--fill);color:var(--label2);font-size:13px;font-weight:600}
 .say[aria-pressed=true]{background:var(--tint-soft);color:var(--tint)}
 .say[aria-pressed=true] svg{animation:hintPulse 1s ease-in-out infinite}
@@ -742,7 +741,6 @@ html.vting #app{transition:none}
 <dialog id="dChat" aria-label="Perfumito">
   <div class="shead"><div class="grab"></div>
     <div class="chat-head"><span class="avatar"><span class="pfw" data-pf style="--s:36px" id="chatFace"></span></span><div class="who"><b>Perfumito</b><span id="chatState">Copiloto de perfumes</span></div>
-      <button class="nbtn round" type="button" id="chatVoice" aria-pressed="false" aria-label="Perfumito lee sus respuestas en voz alta"><svg width="19" height="19"><use href="#i-speaker"/></svg></button>
       <button class="nbtn round" type="button" id="chatClear" aria-label="Nueva charla"><svg width="18" height="18"><use href="#i-refresh"/></svg></button>
       <button class="nbtn round" type="button" data-close aria-label="Cerrar"><svg width="16" height="16"><use href="#i-x"/></svg></button></div>
   </div>
@@ -791,8 +789,6 @@ html.vting #app{transition:none}
     <p class="note-s">Se guarda solo en este dispositivo. La key de Claude nunca pasa por la app.</p>
     <p class="cap">Datos</p>
     <ul class="group" style="--inset:58px"><li><button class="cell press" type="button" id="refreshAll"><span class="ic" style="--c:#e2561a"><svg width="18" height="18"><use href="#i-spark"/></svg></span><span class="grow">Actualizar con IA los que agregaste</span></button></li></ul>
-    <ul class="group" style="--inset:58px;margin-top:14px"><li><button class="cell press" type="button" id="voiceTest"><span class="ic" style="--c:#5b8def"><svg width="18" height="18"><use href="#i-speaker"/></svg></span><span class="grow">Probar la voz de Perfumito</span></button></li></ul>
-    <p class="note-s" id="voiceTestTxt">Si no se escucha, revisá que el volumen esté alto.</p>
     <p class="note-s" id="refreshAllTxt">Los perfumes de la lista base ya vienen actualizados. Los que agregaste vos se actualizan solos al abrir la app; este botón lo fuerza ahora.</p>
     <div class="sign"><img src="icons/icon-180.png" alt=""><b>Mis perfumes</b><span>con Perfumito · <span id="verTxt"></span></span></div>
   </form>
@@ -1692,7 +1688,7 @@ function blockHtml(b,mi,bi){
 function drawChat(){
   const M=$('msgs');
   if(!chat.length){M.innerHTML=`<div class="starter"><span class="avatar" style="width:92px;height:92px"><span class="pfw" data-pf style="--s:76px;margin-top:-12px"></span></span><h3>¡Hola! Soy Perfumito</h3><p>Conozco tu colección y tus deseados. Preguntame qué ponerte, pedime recomendaciones o gráficos, o decime que agregue un perfume.</p><div class="prompts" style="justify-content:center;margin-top:10px">${['¿Qué me pongo hoy?','Analizá mi perfil olfativo','Sugerime algo que no tenga','Agregá un perfume a deseados'].map(t=>`<button class="prompt press" type="button" data-ask="${esc(t)}">${esc(t)}</button>`).join('')}</div></div>`;}
-  else M.innerHTML=chat.map((m,mi)=>m.role==='user'?`<div class="msg me">${esc(m.text)}</div>`:`<div class="msg bot">${(m.blocks||[]).map((b,bi)=>blockHtml(b,mi,bi)).join('')}${botText(m)&&'speechSynthesis' in window?`<button class="say" type="button" data-say="${mi}" aria-pressed="${sayingMi===mi}">${icon('i-speaker',15)}${sayingMi===mi?'Parar':'Escuchar'}</button>`:''}</div>`).join('')+(chatBusy?'<div class="typing" aria-label="Perfumito está escribiendo"><i></i><i></i><i></i></div>':'');
+  else M.innerHTML=chat.map((m,mi)=>m.role==='user'?`<div class="msg me">${esc(m.text)}</div>`:`<div class="msg bot">${(m.blocks||[]).map((b,bi)=>blockHtml(b,mi,bi)).join('')}${SPEAK_OUT&&botText(m)&&'speechSynthesis' in window?`<button class="say" type="button" data-say="${mi}" aria-pressed="${sayingMi===mi}">${icon('i-speaker',15)}${sayingMi===mi?'Parar':'Escuchar'}</button>`:''}</div>`).join('')+(chatBusy?'<div class="typing" aria-label="Perfumito está escribiendo"><i></i><i></i><i></i></div>':'');
   requestAnimationFrame(()=>{M.scrollTop=M.scrollHeight});PF.mount(M);
   PF.set(listening?'listen':chatBusy?'think':speaking?'talk':'idle');
   $('chatState').textContent=listening?'Te escucho…':chatBusy?'Pensando…':speaking?'Hablando…':'Copiloto de perfumes';
@@ -1720,7 +1716,10 @@ $('chatClear').onclick=()=>{if(chatBusy)return;chat=[];saveChat();drawChat()};
 const chatIn=$('chatIn');
 /* voice: talk to Perfumito with the phone's own speech recognition; he answers out loud (toggle in the header) */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-let rec=null,listening=false,speaking=false,voiceTurn=false,sayingMi=-1,recTimer=0,voiceOn=localStorage.getItem('mp-voice')==='1';
+// Reading replies out loud is off (decision 20/12/2026): the installed iPhone app gets no speech voices.
+// SPEAK_OUT turns it back on once a server voice service exists.
+const SPEAK_OUT=false;
+let rec=null,listening=false,speaking=false,voiceTurn=false,sayingMi=-1,recTimer=0,voiceOn=SPEAK_OUT&&localStorage.getItem('mp-voice')==='1';
 const botText=m=>(m.blocks||[]).filter(b=>b.type==='text').map(b=>b.text).join(' ').trim();
 // iOS only plays speech that a tap started once: a silent utterance inside the tap unlocks it
 // (a whitespace-only utterance is skipped by Safari and unlocks nothing, so it says a real, silent word)
@@ -1731,7 +1730,7 @@ const setSession=t=>{try{if(navigator.audioSession&&navigator.audioSession.type!
 setSession('playback');
 function stopListening(){if(rec||listening){stopListening.at=Date.now();setSession('playback')}clearTimeout(recTimer);try{rec?.abort?.()}catch(e){}rec=null;if(listening){listening=false;setVoiceUi()}}
 const micBtn=$('chatMic');
-function setVoiceUi(){micBtn.setAttribute('aria-pressed',listening);$('vBar').classList.toggle('on',listening);$('chatVoice').setAttribute('aria-pressed',voiceOn);drawChatState()}
+function setVoiceUi(){micBtn.setAttribute('aria-pressed',listening);$('vBar').classList.toggle('on',listening);$('chatVoice')?.setAttribute('aria-pressed',voiceOn);drawChatState()}
 function drawChatState(){PF.set(listening?'listen':chatBusy?'think':speaking?'talk':'idle');$('chatState').textContent=listening?'Te escucho…':chatBusy?'Pensando…':speaking?'Hablando…':'Copiloto de perfumes'}
 function stopSpeaking(){if('speechSynthesis' in window)speechSynthesis.cancel();speaking=false;if(sayingMi>=0){sayingMi=-1;if($('dChat').open)drawChat()}}
 function listen(){
@@ -1749,11 +1748,12 @@ function listen(){
   try{rec.start();listening=true;PF.gesture('look',900);setVoiceUi();recTimer=setTimeout(()=>{try{rec?.stop()}catch(e){}},12000)}catch(e){toast('No pude abrir el micrófono.')}
 }
 micBtn.onclick=listen;
-$('chatVoice').onclick=()=>{voiceOn=!voiceOn;localStorage.setItem('mp-voice',voiceOn?'1':'0');if(voiceOn){const last=[...chat].reverse().find(m=>m.role==='assistant');toast('Perfumito te va a leer sus respuestas');if(last){unlockSpeech.done=true;speak(botText(last),chat.lastIndexOf(last),true)}else unlockSpeech()}else{stopSpeaking();toast('Perfumito responde solo por escrito')}setVoiceUi()};
+if($('chatVoice'))$('chatVoice').onclick=()=>{voiceOn=!voiceOn;localStorage.setItem('mp-voice',voiceOn?'1':'0');if(voiceOn){const last=[...chat].reverse().find(m=>m.role==='assistant');toast('Perfumito te va a leer sus respuestas');if(last){unlockSpeech.done=true;speak(botText(last),chat.lastIndexOf(last),true)}else unlockSpeech()}else{stopSpeaking();toast('Perfumito responde solo por escrito')}setVoiceUi()};
 function pickVoice(){const vs=speechSynthesis.getVoices().filter(v=>/^es/i.test(v.lang));return vs.find(v=>/es-AR/i.test(v.lang))||vs.find(v=>/es-(MX|US|419)/i.test(v.lang))||vs.find(v=>/es-ES/i.test(v.lang))||vs[0]||null}
 // Reads a reply out loud, sentence by sentence (long single utterances get cut off on some browsers).
 // The mic is never reopened by itself afterwards: the user taps it for the next turn.
 function speak(text,mi=-1,force){
+  if(!SPEAK_OUT)return;
   if((!voiceOn&&!force)||!('speechSynthesis' in window))return;
   const clean=String(text||'').replace(/\*\*/g,'').replace(/[\p{Extended_Pictographic}\u2600-\u27bf]/gu,'').replace(/^\s*[-•*]\s+/gm,'').replace(/\s+/g,' ').trim().slice(0,1200);if(!clean)return;
   stopListening();
@@ -1774,7 +1774,7 @@ function speak(text,mi=-1,force){
   // Safari sometimes leaves the queue paused after the microphone was used
   setTimeout(()=>{try{if(speechSynthesis.paused)speechSynthesis.resume()}catch(e){}},250);
 }
-$('voiceTest').onclick=()=>{unlockSpeech.done=true;const ok='speechSynthesis' in window;$('voiceTestTxt').textContent=ok?`Voces en español: ${speechSynthesis.getVoices().filter(v=>/^es/i.test(v.lang)).length} · modo de audio: ${navigator.audioSession?.type||'no disponible (iOS 16 o anterior)'}${matchMedia('(display-mode: standalone)').matches?' · app instalada':''}`:'Este navegador no puede leer en voz alta.';if(ok)speak('¡Hola! Soy Perfumito. Si me escuchás, la voz anda perfecto.',-1,true)};
+if($('voiceTest'))$('voiceTest').onclick=()=>{unlockSpeech.done=true;const ok='speechSynthesis' in window;$('voiceTestTxt').textContent=ok?`Voces en español: ${speechSynthesis.getVoices().filter(v=>/^es/i.test(v.lang)).length} · modo de audio: ${navigator.audioSession?.type||'no disponible (iOS 16 o anterior)'}${matchMedia('(display-mode: standalone)').matches?' · app instalada':''}`:'Este navegador no puede leer en voz alta.';if(ok)speak('¡Hola! Soy Perfumito. Si me escuchás, la voz anda perfecto.',-1,true)};
 $('msgs').addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(!b)return;const mi=+b.dataset.say;unlockSpeech.done=true;if(sayingMi===mi){stopSpeaking();return}speak(botText(chat[mi]),mi,true)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){stopListening();stopSpeaking()}});
 if('speechSynthesis' in window)speechSynthesis.onvoiceschanged=()=>{};
