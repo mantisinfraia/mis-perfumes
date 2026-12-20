@@ -20,14 +20,14 @@ Objective: richer AI lookups, illustrated notes with explanations, taste-based s
 
 ## Tasks
 
-- [ ] T1 S1-S3, S8: richer lookup schema + knowledge base in the system prompt (inline)
-- [ ] T2 S7: provision Postgres, schema (perfumes, notes, perfume_notes), save every lookup, catalog read API (inline)
-- [ ] T3 S4-S5: notes encyclopedia (image + explanation) via API + note sheet (inline)
-- [ ] T4 S6: taste profile + suggestions from the catalog (inline)
-- [ ] T5 S9, S12: Perfumito chat endpoint (tools over collection/catalog, charts) + animated bubble UI (inline)
-- [ ] T6 S10: iOS-style pass across the app: navigation, sheets, motion, haptics-like feedback (inline)
-- [ ] T6b S13: branding pass + new logo (inline)
-- [ ] T7 Publish, deploy, verify on the deployed page and function (all S)
+- [x] T1 S1-S3, S8: richer lookup schema + knowledge base in the system prompt (inline)
+- [~] T2 S7: provision Postgres, schema (perfumes, notes, perfume_notes), save every lookup, catalog read API (inline) — commit 3d55bc9; code done, waiting for the user to create the Neon database in Vercel (DATABASE_URL)
+- [x] T3 S4-S5: notes encyclopedia (image + explanation) via API + note sheet (inline)
+- [x] T4 S6: taste profile + suggestions from the catalog (inline)
+- [x] T5 S9, S12: Perfumito chat endpoint (tools over collection/catalog, charts) + animated bubble UI (inline)
+- [x] T6 S10: iOS-style pass across the app: navigation, sheets, motion, haptics-like feedback (inline)
+- [x] T6b S13: branding pass + new logo (inline)
+- [~] T7 Publish, deploy, verify on the deployed page and function (all S)
 
 Route: all inline (one coherent single-file app; no parallel independent units).
 
@@ -38,3 +38,4 @@ Route: all inline (one coherent single-file app; no parallel independent units).
 - L3 (20/12/2026) Interview: DB = Postgres on Vercel; note images = Fragrantica photos; voice = text + dictation. Subscription research: Feb 2026 terms forbid subscription OAuth tokens in other products incl. the Agent SDK; Jan 2026 automatic bans; Agent SDK docs forbid offering claude.ai login. Max plan includes USD 100/month API credits (support.claude.com article 17154008). User decided to keep the API as today.
 - L4 (20/12/2026) User, verbatim: «inclusive perfumito debe poder dar de alta perfumes ya sea en coleccion o en deseados». Added S12. No Neon/Postgres integration exists on the Mantis Vercel team; creating one needs Marketplace terms accepted in the dashboard (user step). The API works without DATABASE_URL (catalog features degrade to the device cache).
 - L5 (20/12/2026) User, verbatim: «neceisot que pongas enfasis en el brandign y detalles esteticos de la app, incluido una mejora del logo de la app». Added S13 / T6b.
+- L6 (20/12/2026) Built and shipped. Commits: 3d55bc9 (API: richer lookup, /api/notes, /api/chat, Postgres catalog, knowledge base), 96439a4 (iOS-style app, Perfumito, note sheets, Para vos, new icon and brand), and a fix that asks to confirm Perfumito adds unless the user's message asks to add (automated security review: prompt injection could trigger adds). Vercel deploy dpl_B8ZyWp4rJJT3AxvUiPCAoSkxgaAZ READY. Real calls: lookup Lattafa Khamrah 200 in 48 s (synthesis, 5 tips, 4 likes, occasions, hours 8-12, notes es/en; vote counts not readable, so lon/sil estimated, confidence media); notes 200 in 9 s (tonka photo found, patchouli without photo); chat 200 in 21 s (bar chart + add block + text). Playwright 390 px light/dark: no page errors; impeccable detector: no signals. Pending: Neon database (user step), then redeploy and check that lookups are stored.
