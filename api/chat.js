@@ -7,9 +7,10 @@ import { guard, sendError } from "./_lib/http.js";
 import { searchCatalog } from "./_lib/db.js";
 import { KNOWLEDGE } from "./_lib/knowledge.js";
 
-const MODEL = "claude-opus-5-5";
+// Perfumito: Sonnet 5.5 at low effort talks, recommends and uses tools well at half the price of Opus.
+const MODEL = "claude-sonnet-5-5";
 const MAX_ROUNDS = 6;
-const MAX_TURNS = 16;
+const MAX_TURNS = 12;
 
 const SYSTEM = `You are Perfumito, the copilot of a personal perfume app used in Argentina. Speak Spanish (Argentina, voseo): warm, expert, concise, a bit playful but never cheesy. Short paragraphs; use lists only when they help.
 You know the user's collection ("own") and wishlist ("wish") from the JSON below. Ratings are 1-5 when present.
@@ -125,14 +126,15 @@ export default async function handler(req, res) {
     for (let round = 0; round < MAX_ROUNDS; round++) {
       const response = await client.beta.messages.create({
         model: MODEL,
-        max_tokens: 6000,
+        max_tokens: 4000,
         betas: ["server-side-fallback-2026-07-01"],
         fallbacks: "default",
         output_config: { effort: "low" },
         system: [
           { type: "text", text: KNOWLEDGE },
           { type: "text", text: SYSTEM, cache_control: { type: "ephemeral" } },
-          { type: "text", text: `User perfumes (JSON):\n${JSON.stringify(collection)}${screen ? `\nThe user is looking at: ${screen}` : ""}` },
+          { type: "text", text: `User perfumes (JSON):\n${JSON.stringify(collection)}`, cache_control: { type: "ephemeral" } },
+          ...(screen ? [{ type: "text", text: `The user is looking at: ${screen}` }] : []),
         ],
         tools: TOOLS,
         messages,

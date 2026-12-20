@@ -6,7 +6,9 @@ import { guard, sendError } from "./_lib/http.js";
 import { getNotes, saveNote, noteSlug } from "./_lib/db.js";
 import { KNOWLEDGE } from "./_lib/knowledge.js";
 
-const MODEL = "claude-opus-5-5";
+// A short note description is simple work: Haiku 5.5 costs a fortieth of Opus. It has no server-side
+// refusal fallback, so the request carries no fallbacks beta.
+const MODEL = "claude-haiku-5-5";
 const MAX_NOTES = 16;
 
 const SYSTEM = `You explain perfume notes for a perfume app used in Argentina. Write in Spanish (Argentina, voseo), warm and precise.
@@ -60,8 +62,6 @@ async function resolve(list) {
     const response = await client.beta.messages.create({
       model: MODEL,
       max_tokens: 8000,
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",
       output_config: { effort: "low" },
       system: [{ type: "text", text: KNOWLEDGE }, { type: "text", text: SYSTEM, cache_control: { type: "ephemeral" } }],
       tools: [{ type: "web_search_20260318", name: "web_search", max_uses: 4 }, SAVE_TOOL],

@@ -6,7 +6,8 @@ import { guard, sendError, fragranticaUrl } from "./_lib/http.js";
 import { savePerfume } from "./_lib/db.js";
 import { KNOWLEDGE } from "./_lib/knowledge.js";
 
-const MODEL = "claude-opus-5-5";
+// Perfume data from Fragrantica: reading search results into a strict schema, Sonnet 5.5 does it as well as Opus for half.
+const MODEL = "claude-sonnet-5-5";
 const MAX_ROUNDS = 8;
 
 const SYSTEM = `You fill in perfume data for a personal collection app used in Argentina. Write every text field in Spanish (Argentina, voseo, natural and clear).

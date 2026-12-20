@@ -5,7 +5,9 @@ import Anthropic from "@anthropic-ai/sdk";
 import { guard, sendError } from "./_lib/http.js";
 import { KNOWLEDGE } from "./_lib/knowledge.js";
 
-const MODEL = "claude-opus-5-5";
+// A short note description is simple work: Haiku 5.5 costs a fortieth of Opus. It has no server-side
+// refusal fallback, so the request carries no fallbacks beta.
+const MODEL = "claude-haiku-5-5";
 const MAX_NOTES = 40;
 const FAMILIES = ["Cítricos", "Frutas", "Flores", "Flores blancas", "Verdes y hierbas", "Aromáticas", "Especias", "Maderas", "Resinas y bálsamos", "Gourmand", "Almizcles y animales", "Ámbar", "Marinas y acuáticas", "Tabaco y cuero", "Bebidas", "Minerales y otros"];
 
@@ -54,8 +56,6 @@ export default async function handler(req, res) {
       const response = await client.beta.messages.create({
         model: MODEL,
         max_tokens: 16000,
-        betas: ["server-side-fallback-2026-07-01"],
-        fallbacks: "default",
         output_config: { effort: "low" },
         system: [{ type: "text", text: KNOWLEDGE }, { type: "text", text: SYSTEM, cache_control: { type: "ephemeral" } }],
         tools: [TOOL],
