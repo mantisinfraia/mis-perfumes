@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f6f1ea" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#100d0b" media="(prefers-color-scheme: dark)">
-<meta name="app-version" content="20261220202557">
+<meta name="app-version" content="20261220202800">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Perfumes">
@@ -146,8 +146,8 @@ button.cell:active{background:var(--fill2)}
 .vmode button{position:relative;z-index:1;width:40px;height:30px;display:grid;place-items:center;color:var(--label3);transition:color .3s}
 .vmode button[aria-pressed=true]{color:var(--tint)}
 /* ===== showcase ("vitrina"): one perfume at a time under a spotlight ===== */
-#stage{margin:4px -16px 0}
-.stg{--tc:#8a5a34;position:relative;height:clamp(520px,calc(100dvh - var(--top) - 240px),660px);border-radius:28px;margin:0 8px;overflow:hidden;isolation:isolate;color:#f6efe7;
+#stage{margin:4px -16px 0;padding-bottom:calc(84px + var(--bot))}
+.stg{--tc:#8a5a34;position:relative;height:clamp(470px,calc(100dvh - var(--top) - 330px - var(--bot)),640px);border-radius:28px;margin:0 8px;overflow:hidden;isolation:isolate;color:#f6efe7;
   background:radial-gradient(120% 70% at 50% 108%,color-mix(in srgb,var(--tc) 38%,#0b0807) 0%,#0b0807 58%),#0b0807;transition:--tc 1s;box-shadow:0 20px 50px rgba(20,10,4,.35),inset 0 0 0 .5px rgba(255,255,255,.08)}
 @property --tc{syntax:'<color>';inherits:true;initial-value:#8a5a34}
 .stg::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:5;background:radial-gradient(140% 90% at 50% 40%,transparent 55%,rgba(0,0,0,.55) 100%)}
@@ -158,19 +158,19 @@ button.cell:active{background:var(--fill2)}
   background:linear-gradient(180deg,rgba(255,246,228,.5) 0%,color-mix(in srgb,var(--t) 22%,rgba(255,240,215,.2)) 55%,rgba(255,240,215,0) 100%);filter:blur(10px);mix-blend-mode:screen}
 .sl-light .lamp{position:absolute;left:50%;top:-14px;width:70px;height:26px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse,#fffaf0 0%,rgba(255,236,200,.6) 40%,transparent 72%);filter:blur(2px)}
 .sl-light .pool{position:absolute;left:50%;top:var(--by);width:calc(var(--bw)*2.1);aspect-ratio:1.1;transform:translate(-50%,-50%);border-radius:50%;
-  background:radial-gradient(closest-side,#fffaf2 0%,#fbf1e3 34%,color-mix(in srgb,var(--t) 26%,#d9c4a8) 58%,color-mix(in srgb,var(--t) 30%,rgba(60,40,24,.6)) 78%,transparent 100%)}
+  background:radial-gradient(closest-side,rgba(255,242,224,.26) 0%,color-mix(in srgb,var(--t) 30%,rgba(255,228,196,.13)) 42%,color-mix(in srgb,var(--t) 22%,rgba(255,220,180,.05)) 68%,transparent 100%)}
 .sl-light .floor{position:absolute;left:50%;top:calc(var(--by) + var(--bw)*.68);width:calc(var(--bw)*1.9);height:70px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--t) 40%,rgba(255,236,210,.55)),transparent);filter:blur(6px)}
 .sl-light .dust{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);border-radius:50%;background:#fff6e6;opacity:0;box-shadow:0 0 6px #fff1d6;animation:dust var(--d) linear infinite;animation-delay:var(--dl)}
 @keyframes dust{0%{opacity:0;transform:translate(0,0)}15%{opacity:.75}85%{opacity:.4}100%{opacity:0;transform:translate(var(--dx),-120px)}}
 .sl-bottle{position:absolute;left:50%;top:var(--by);width:var(--bw);aspect-ratio:3/4;transform:translate(calc(-50% + var(--p)*-42%),-52%) scale(calc(1 - var(--a)*.2));opacity:calc(1 - var(--a)*.85);filter:blur(calc(var(--a)*2.4px));z-index:2;-webkit-tap-highlight-color:transparent}
-.sl-bottle .sl-img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 18px 18px rgba(40,22,8,.28));animation:slFloat 6s ease-in-out infinite}
+.sl-bottle .sl-img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 22px 22px rgba(0,0,0,.55)) drop-shadow(0 0 28px color-mix(in srgb,var(--t) 35%,rgba(255,236,210,.18)));animation:slFloat 6s ease-in-out infinite}
 .sl-bottle .sl-img{transition:opacity .5s var(--ease)}
 .sl-bottle .sl-img.raw{opacity:0}
 .sl-bottle .sl-none{width:100%;height:100%;display:grid;place-items:center;color:color-mix(in srgb,var(--t) 55%,#5a4632)}
 @keyframes slFloat{50%{transform:translateY(-7px)}}
 .sl-plinth{position:absolute;left:50%;top:calc(var(--by) + var(--bw)*.6);width:calc(var(--bw)*1.15);height:26px;transform:translate(calc(-50% + var(--p)*-30%),0) scale(calc(1 - var(--a)*.2));border-radius:50%;z-index:1;opacity:calc(1 - var(--a)*.9);
   background:radial-gradient(ellipse at 50% 35%,rgba(255,255,255,.75),color-mix(in srgb,var(--t) 30%,rgba(255,240,220,.35)) 45%,transparent 72%);box-shadow:0 14px 26px -8px rgba(0,0,0,.55)}
-.sl-info{position:absolute;left:0;right:0;bottom:78px;padding:0 26px;text-align:center;z-index:3;transform:translate(calc(var(--p)*70px),calc(var(--a)*14px));opacity:calc(1 - var(--a)*1.7)}
+.sl-info{position:absolute;left:0;right:0;bottom:72px;padding:0 26px;text-align:center;z-index:3;transform:translate(calc(var(--p)*70px),calc(var(--a)*14px));opacity:calc(1 - var(--a)*1.7)}
 .sl-rank{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:color-mix(in srgb,var(--t) 30%,#ffd9b8);padding:5px 11px;border-radius:99px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.14)}
 .sl-rank.top{color:#1a0f08;background:linear-gradient(180deg,#ffd7a8,#f0a868);box-shadow:0 6px 18px rgba(240,140,70,.35)}
 .sl-rank.own{color:#bff0d2;background:rgba(92,196,137,.14)}
@@ -182,7 +182,7 @@ button.cell:active{background:var(--fill2)}
 .sl-acc i{width:7px;height:7px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c)}
 .sl-meta{display:flex;justify-content:center;gap:18px;margin-top:12px;font-size:12px;color:rgba(246,235,222,.58)}
 .sl-meta b{display:block;font-size:15px;color:#fffaf3;font-weight:650}
-.stg-foot{position:absolute;left:0;right:0;bottom:14px;z-index:6;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+.stg-foot{position:absolute;left:0;right:0;bottom:10px;z-index:6;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
 .stg-thumbs{pointer-events:auto;display:flex;gap:6px;max-width:calc(100% - 40px);overflow-x:auto;padding:6px 8px;border-radius:99px;background:rgba(255,255,255,.07);-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.14),inset 0 1px 0 rgba(255,255,255,.12)}
 .stg-thumbs button{flex:none;width:30px;height:38px;border-radius:9px;display:grid;place-items:center;overflow:hidden;opacity:.45;transform:scale(.88);transition:opacity .4s,transform .5s var(--spring),background .4s;background:rgba(255,255,255,.06)}
 .stg-thumbs button.on{opacity:1;transform:scale(1.06);background:#fbf3e7}
@@ -216,7 +216,8 @@ button.cell:active{background:var(--fill2)}
 
 /* tab bar */
 /* tab bar: a floating capsule of liquid glass; a glass lens slides (and squashes) under the active tab */
-.tabbar{position:fixed;left:50%;bottom:max(12px,calc(var(--bot) - 10px));transform:translateX(-50%);z-index:20;width:min(calc(100% - 56px),340px);transition:transform .45s var(--spring),opacity .3s}
+:root{--dockW:min(calc(100vw - 28px),400px)}
+.tabbar{position:fixed;left:50%;bottom:max(12px,calc(var(--bot) - 10px));transform:translateX(-50%);z-index:20;width:var(--dockW);padding-right:70px;transition:transform .45s var(--spring),opacity .3s}
 .tabbar nav{--g1:rgba(255,255,255,.62);--g2:rgba(255,255,255,.26);--hl:rgba(255,255,255,.95);--edge:rgba(255,255,255,.55);--drop:rgba(60,35,10,.18);
   position:relative;display:grid;grid-template-columns:repeat(3,1fr);height:60px;padding:5px;border-radius:999px;isolation:isolate;overflow:hidden;
   background:linear-gradient(180deg,var(--g1),var(--g2));-webkit-backdrop-filter:blur(18px) saturate(2) brightness(1.06);backdrop-filter:blur(18px) saturate(2) brightness(1.06);
@@ -471,6 +472,7 @@ textarea{min-height:90px;resize:vertical}
 .bubble:active{transform:scale(.9)}
 .bubble::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid rgba(226,86,26,.35);animation:ring 3.6s ease-out infinite}
 .bubble .spark{position:absolute;top:2px;right:4px;animation:twinkle 2.4s ease-in-out infinite}
+body:not(.pushed) .bubble{right:calc((100vw - var(--dockW))/2);bottom:max(12px,calc(var(--bot) - 10px))}
 body.pushed .bubble{bottom:calc(var(--bot) + 18px)}
 @keyframes bob{50%{translate:0 -4px}}
 @keyframes ring{0%{transform:scale(.9);opacity:0}30%{opacity:1}100%{transform:scale(1.25);opacity:0}}
@@ -670,7 +672,7 @@ html.vting #app{transition:none}
 .pfw[data-pause] *{animation-play-state:paused!important}
 
 /* the bubble: a glass orb Perfumito lives on; it can be dragged to either side */
-.bubble{animation:none;overflow:visible;touch-action:none;transition:transform .35s var(--spring),left .5s var(--spring),right .5s var(--spring),bottom .5s var(--spring)}
+.bubble{animation:none;overflow:visible;transition:transform .35s var(--spring),right .5s var(--spring),bottom .5s var(--spring)}
 .bubble .pfw{--s:54px;margin-top:-10px}
 .bubble.squish .pf-body{animation:pfSquish .45s var(--spring)}
 .bubble.dragging{transition:none;box-shadow:0 16px 36px rgba(194,65,12,.5)}
@@ -1841,19 +1843,8 @@ function openChat(text,ctx){
   closeSheet($('dNote'));drawChat();openSheet($('dChat'));
   if(text)setTimeout(()=>sendChat(text),reduce?0:250);
 }
-(()=>{const b=$('bubble');let s=null,moved=false;
-  try{const v=JSON.parse(localStorage.getItem('mp-bubble')||'null');if(v){b.style.bottom=v.b+'px';if(v.side==='l'){b.style.left='16px';b.style.right='auto'}}}catch(e){}
-  b.addEventListener('pointerdown',e=>{const r=b.getBoundingClientRect();s={x:e.clientX,y:e.clientY,ox:e.clientX-r.left,oy:e.clientY-r.top,lx:e.clientX,id:e.pointerId};moved=false});
-  b.addEventListener('pointermove',e=>{if(!s||e.pointerId!==s.id)return;if(!moved&&Math.hypot(e.clientX-s.x,e.clientY-s.y)<8)return;
-    if(!moved){moved=true;b.setPointerCapture(e.pointerId);b.classList.add('dragging');PF.gesture('wee',60000)}
-    const x=Math.max(4,Math.min(innerWidth-64,e.clientX-s.ox)),y=Math.max(70,Math.min(innerHeight-130,e.clientY-s.oy));
-    b.style.left=x+'px';b.style.right='auto';b.style.bottom=(innerHeight-y-60)+'px';PF.slosh((e.clientX-s.lx)*.5);s.lx=e.clientX});
-  const end=()=>{if(!s)return;s=null;if(!moved)return;b.classList.remove('dragging');PF.gesture('hop',1200);PF.slosh(-8);
-    const r=b.getBoundingClientRect(),left=r.left+r.width/2<innerWidth/2,bot=Math.round(innerHeight-r.bottom);
-    if(left){b.style.left='16px'}else{b.style.left=(innerWidth-76)+'px';setTimeout(()=>{b.style.left='';b.style.right='16px'},520)}
-    try{localStorage.setItem('mp-bubble',JSON.stringify({side:left?'l':'r',b:bot}))}catch(e){}};
-  b.addEventListener('pointerup',end);b.addEventListener('pointercancel',end);
-  b.addEventListener('click',e=>{if(moved){e.preventDefault();moved=false;return}b.classList.add('squish');PF.slosh(6);setTimeout(()=>{b.classList.remove('squish');openChat()},reduce?0:170)});
+(()=>{const b=$('bubble');try{localStorage.removeItem('mp-bubble')}catch(e){}
+  b.addEventListener('click',()=>{b.classList.add('squish');PF.slosh(6);setTimeout(()=>{b.classList.remove('squish');openChat()},reduce?0:170)});
 })();
 $('chatClear').onclick=()=>{if(chatBusy)return;chat=[];saveChat();drawChat()};
 const chatIn=$('chatIn');
