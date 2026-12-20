@@ -5,15 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f6f1ea" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#100d0b" media="(prefers-color-scheme: dark)">
-<meta name="app-version" content="20261220202800">
+<meta name="app-version" content="20261220205208">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Perfumes">
+<meta name="apple-mobile-web-app-title" content="Perfumito">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
 <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
 <link rel="manifest" href="manifest.json">
-<title>Mis perfumes</title>
+<title>Perfumito</title>
 <!--
 DIRECTION CONTRACT
 THESIS: a warm, native-feeling iPhone app for a personal perfume collection; the bottles and their colours are the decoration, the chrome stays quiet.
@@ -753,16 +753,16 @@ html.vting #app{transition:none}
   </symbol>
 </svg>
 
-<div id="splash" aria-hidden="true"><div><img src="icons/icon-180.png" alt=""><span>Mis perfumes</span></div></div>
+<div id="splash" aria-hidden="true"><div><img src="icons/icon-180.png" alt=""><span>Perfumito</span></div></div>
 <div id="app">
   <header class="nav" id="nav"><div class="nav-in">
     <button class="nbtn" type="button" id="setBtn" aria-label="Ajustes"><svg width="24" height="24"><use href="#i-gear"/></svg></button>
-    <span class="nav-title" id="navTitle">Mis perfumes</span>
+    <span class="nav-title" id="navTitle">Perfumito</span>
     <button class="nbtn" type="button" id="addBtn" aria-label="Agregar perfume"><svg width="26" height="26"><use href="#i-plus"/></svg></button>
   </div></header>
 
   <main class="screen" id="vList">
-    <h1 class="large brand" id="ttlList"><img src="icons/icon-180.png" alt=""><span>Mis perfumes<span class="dot">.</span></span></h1>
+    <h1 class="large brand" id="ttlList"><img src="icons/icon-180.png" alt=""><span>Perfumito<span class="dot">.</span></span></h1>
     <div class="seg" role="group" aria-label="Lista" id="segList" style="--n:2">
       <span class="thumb"></span>
       <button type="button" data-tab="wish" aria-pressed="true">Deseados <em id="nWish">0</em></button>
@@ -859,7 +859,7 @@ html.vting #app{transition:none}
     <p class="cap">Datos</p>
     <ul class="group" style="--inset:58px"><li><button class="cell press" type="button" id="refreshAll"><span class="ic" style="--c:#e2561a"><svg width="18" height="18"><use href="#i-spark"/></svg></span><span class="grow">Actualizar con IA los que agregaste</span></button></li></ul>
     <p class="note-s" id="refreshAllTxt">Los perfumes de la lista base ya vienen actualizados. Los que agregaste vos se actualizan solos al abrir la app; este botón lo fuerza ahora.</p>
-    <div class="sign"><img src="icons/icon-180.png" alt=""><b>Mis perfumes</b><span>con Perfumito · <span id="verTxt"></span></span></div>
+    <div class="sign"><img src="icons/icon-180.png" alt=""><b>Perfumito</b><span>tu copiloto de perfumes · <span id="verTxt"></span></span></div>
   </form>
 </dialog>
 
@@ -1084,7 +1084,7 @@ function render(){
   document.querySelectorAll('.tab').forEach(b=>b.dataset.view===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
   {const nav=$('tabNav'),i=['list','you','cmp'].indexOf(view),lens=nav.querySelector('.lens');if(nav.style.getPropertyValue('--i')!==String(i)){if(nav.style.getPropertyValue('--i')!==''){lens.classList.remove('go');void lens.offsetWidth;lens.classList.add('go')}nav.style.setProperty('--i',i)}}
   $('vList').hidden=view!=='list';$('vCmp').hidden=view!=='cmp';$('vYou').hidden=view!=='you';
-  $('navTitle').innerHTML=view==='list'?'<img class="mark" src="icons/icon-180.png" alt="">Mis perfumes':{you:'Para vos',cmp:'Comparar'}[view];
+  $('navTitle').innerHTML=view==='list'?'<img class="mark" src="icons/icon-180.png" alt="">Perfumito':{you:'Para vos',cmp:'Comparar'}[view];
   if(view==='cmp')return renderCmp();
   if(view==='you')return renderYou();
   const list=visible(),searching=!!query.trim();

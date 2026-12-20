@@ -1,6 +1,6 @@
 {
-  "name": "Mis perfumes",
-  "short_name": "Perfumes",
+  "name": "Perfumito",
+  "short_name": "Perfumito",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
