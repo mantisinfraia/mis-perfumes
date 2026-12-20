@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f6f1ea" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#100d0b" media="(prefers-color-scheme: dark)">
-<meta name="app-version" content="20261220195607">
+<meta name="app-version" content="20261220202330">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Perfumes">
@@ -139,6 +139,71 @@ button.cell:active{background:var(--fill2)}
 .pills{display:inline-flex;gap:3px}.pills i{width:16px;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--tint) var(--f),var(--fill) var(--f))}
 .list-head{display:flex;align-items:baseline;justify-content:space-between;margin:22px 4px 8px}
 .list-head h3{margin:0;font-size:20px;font-weight:700;letter-spacing:-.02em}
+.list-head .lh-r{display:flex;align-items:center;gap:10px}
+/* list / showcase switch: a small glass pill */
+.vmode{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:3px;border-radius:99px;background:var(--fill);box-shadow:inset 0 0 0 .5px var(--sep)}
+.vmode::before{content:'';position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:99px;background:var(--card);box-shadow:0 2px 8px rgba(60,35,10,.14),inset 0 1px 0 rgba(255,255,255,.7);transform:translateX(calc(100% * var(--m,0)));transition:transform .5s var(--spring)}
+.vmode button{position:relative;z-index:1;width:40px;height:30px;display:grid;place-items:center;color:var(--label3);transition:color .3s}
+.vmode button[aria-pressed=true]{color:var(--tint)}
+/* ===== showcase ("vitrina"): one perfume at a time under a spotlight ===== */
+#stage{margin:4px -16px 0}
+.stg{--tc:#8a5a34;position:relative;height:clamp(520px,calc(100dvh - var(--top) - 240px),660px);border-radius:28px;margin:0 8px;overflow:hidden;isolation:isolate;color:#f6efe7;
+  background:radial-gradient(120% 70% at 50% 108%,color-mix(in srgb,var(--tc) 38%,#0b0807) 0%,#0b0807 58%),#0b0807;transition:--tc 1s;box-shadow:0 20px 50px rgba(20,10,4,.35),inset 0 0 0 .5px rgba(255,255,255,.08)}
+@property --tc{syntax:'<color>';inherits:true;initial-value:#8a5a34}
+.stg::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:5;background:radial-gradient(140% 90% at 50% 40%,transparent 55%,rgba(0,0,0,.55) 100%)}
+.stg-track{position:absolute;inset:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scroll-behavior:smooth}
+.sl{--p:0;--a:0;--by:31%;--bw:min(47vw,200px);position:relative;flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;overflow:hidden}
+.sl-light{position:absolute;inset:0;pointer-events:none;opacity:calc(1 - var(--a)*1.25)}
+.sl-light .beam{position:absolute;left:50%;top:-6%;width:150%;height:calc(var(--by) + var(--bw)*.72);transform:translateX(-50%);clip-path:polygon(43% 0,57% 0,82% 100%,18% 100%);
+  background:linear-gradient(180deg,rgba(255,246,228,.5) 0%,color-mix(in srgb,var(--t) 22%,rgba(255,240,215,.2)) 55%,rgba(255,240,215,0) 100%);filter:blur(10px);mix-blend-mode:screen}
+.sl-light .lamp{position:absolute;left:50%;top:-14px;width:70px;height:26px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse,#fffaf0 0%,rgba(255,236,200,.6) 40%,transparent 72%);filter:blur(2px)}
+.sl-light .pool{position:absolute;left:50%;top:var(--by);width:calc(var(--bw)*2.1);aspect-ratio:1.1;transform:translate(-50%,-50%);border-radius:50%;
+  background:radial-gradient(closest-side,#fffaf2 0%,#fbf1e3 34%,color-mix(in srgb,var(--t) 26%,#d9c4a8) 58%,color-mix(in srgb,var(--t) 30%,rgba(60,40,24,.6)) 78%,transparent 100%)}
+.sl-light .floor{position:absolute;left:50%;top:calc(var(--by) + var(--bw)*.68);width:calc(var(--bw)*1.9);height:70px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--t) 40%,rgba(255,236,210,.55)),transparent);filter:blur(6px)}
+.sl-light .dust{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);border-radius:50%;background:#fff6e6;opacity:0;box-shadow:0 0 6px #fff1d6;animation:dust var(--d) linear infinite;animation-delay:var(--dl)}
+@keyframes dust{0%{opacity:0;transform:translate(0,0)}15%{opacity:.75}85%{opacity:.4}100%{opacity:0;transform:translate(var(--dx),-120px)}}
+.sl-bottle{position:absolute;left:50%;top:var(--by);width:var(--bw);aspect-ratio:3/4;transform:translate(calc(-50% + var(--p)*-42%),-52%) scale(calc(1 - var(--a)*.2));opacity:calc(1 - var(--a)*.85);filter:blur(calc(var(--a)*2.4px));z-index:2;-webkit-tap-highlight-color:transparent}
+.sl-bottle .sl-img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 18px 18px rgba(40,22,8,.28));animation:slFloat 6s ease-in-out infinite}
+.sl-bottle .sl-img.mul{mix-blend-mode:multiply;filter:none}
+.sl-bottle .sl-none{width:100%;height:100%;display:grid;place-items:center;color:color-mix(in srgb,var(--t) 55%,#5a4632)}
+@keyframes slFloat{50%{transform:translateY(-7px)}}
+.sl-plinth{position:absolute;left:50%;top:calc(var(--by) + var(--bw)*.6);width:calc(var(--bw)*1.15);height:26px;transform:translate(calc(-50% + var(--p)*-30%),0) scale(calc(1 - var(--a)*.2));border-radius:50%;z-index:1;opacity:calc(1 - var(--a)*.9);
+  background:radial-gradient(ellipse at 50% 35%,rgba(255,255,255,.75),color-mix(in srgb,var(--t) 30%,rgba(255,240,220,.35)) 45%,transparent 72%);box-shadow:0 14px 26px -8px rgba(0,0,0,.55)}
+.sl-info{position:absolute;left:0;right:0;bottom:78px;padding:0 26px;text-align:center;z-index:3;transform:translate(calc(var(--p)*70px),calc(var(--a)*14px));opacity:calc(1 - var(--a)*1.7)}
+.sl-rank{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:color-mix(in srgb,var(--t) 30%,#ffd9b8);padding:5px 11px;border-radius:99px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.14)}
+.sl-rank.top{color:#1a0f08;background:linear-gradient(180deg,#ffd7a8,#f0a868);box-shadow:0 6px 18px rgba(240,140,70,.35)}
+.sl-rank.own{color:#bff0d2;background:rgba(92,196,137,.14)}
+.sl-info h2{margin:10px 0 2px;font:600 clamp(28px,8.4vw,38px)/1.05 var(--serif);letter-spacing:-.025em;color:#fffaf3;text-shadow:0 2px 18px rgba(0,0,0,.5)}
+.sl-info h2 span{display:inline-block;white-space:pre}
+.sl-info .sl-sub{font-size:13.5px;color:rgba(246,235,222,.62);letter-spacing:.02em}
+.sl-acc{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin-top:12px}
+.sl-acc span{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:5px 10px;border-radius:99px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.12);color:rgba(255,248,238,.9)}
+.sl-acc i{width:7px;height:7px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c)}
+.sl-meta{display:flex;justify-content:center;gap:18px;margin-top:12px;font-size:12px;color:rgba(246,235,222,.58)}
+.sl-meta b{display:block;font-size:15px;color:#fffaf3;font-weight:650}
+.stg-foot{position:absolute;left:0;right:0;bottom:14px;z-index:6;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+.stg-thumbs{pointer-events:auto;display:flex;gap:6px;max-width:calc(100% - 40px);overflow-x:auto;padding:6px 8px;border-radius:99px;background:rgba(255,255,255,.07);-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.14),inset 0 1px 0 rgba(255,255,255,.12)}
+.stg-thumbs button{flex:none;width:30px;height:38px;border-radius:9px;display:grid;place-items:center;overflow:hidden;opacity:.45;transform:scale(.88);transition:opacity .4s,transform .5s var(--spring),background .4s;background:rgba(255,255,255,.06)}
+.stg-thumbs button.on{opacity:1;transform:scale(1.06);background:#fbf3e7}
+.stg-thumbs img{width:100%;height:100%;object-fit:contain;padding:2px}
+.stg-thumbs button.on img.mul{mix-blend-mode:multiply}
+.stg-count{font-size:11px;font-weight:700;letter-spacing:.16em;color:rgba(246,235,222,.5)}
+.stg-count b{color:#fffaf3;font-weight:800}
+.stg-arrow{position:absolute;top:31%;z-index:6;width:40px;height:40px;margin-top:-20px;border-radius:50%;display:grid;place-items:center;color:#fff;background:rgba(255,255,255,.08);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.16);transition:opacity .3s,transform .3s var(--spring)}
+.stg-arrow:active{transform:scale(.9)}
+.stg-arrow[disabled]{opacity:0;pointer-events:none}
+.stg-arrow.prev{left:12px}.stg-arrow.next{right:12px}
+@media (hover:none){.stg-arrow{opacity:.55}}
+/* the centred perfume: the lamp flickers on, the name writes itself in */
+.sl.on .sl-light .beam,.sl.on .sl-light .lamp{animation:lightOn 1.1s ease-out both}
+@keyframes lightOn{0%{opacity:0}18%{opacity:.7}26%{opacity:.25}40%{opacity:.9}52%{opacity:.6}100%{opacity:1}}
+.sl.on .sl-info h2 span{animation:charIn .7s var(--spring) both;animation-delay:calc(180ms + var(--c)*22ms)}
+@keyframes charIn{from{opacity:0;transform:translateY(.4em);filter:blur(4px)}}
+.sl.on .sl-acc span,.sl.on .sl-meta,.sl.on .sl-rank{animation:rowIn .7s var(--spring) both;animation-delay:calc(380ms + var(--i,0)*60ms)}
+.stg.enter .sl.on .sl-bottle{animation:bottleIn 1.1s var(--spring) both}
+@keyframes bottleIn{from{opacity:0;transform:translate(-50%,-38%) scale(.86);filter:blur(8px)}}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.45s}
+@media (prefers-reduced-motion:reduce){.sl-light .dust,.sl-bottle .sl-img{animation:none}.sl.on .sl-light .beam,.sl.on .sl-light .lamp,.sl.on .sl-info h2 span,.sl.on .sl-acc span,.sl.on .sl-meta,.sl.on .sl-rank,.stg.enter .sl.on .sl-bottle{animation:none}.stg-track{scroll-behavior:auto}}
 .link{color:var(--tint);font-size:16px;min-height:44px;padding:0 4px}
 
 /* buttons */
@@ -702,8 +767,9 @@ html.vting #app{transition:none}
     </div>
     <label class="search"><span class="sr">Buscar</span><svg width="18" height="18"><use href="#i-search"/></svg><input id="q" type="search" placeholder="Nombre, marca o acorde" autocomplete="off"></label>
     <div id="nextBox"></div>
-    <div class="list-head"><h3 id="listTitle">Por prioridad</h3><button class="link" id="sortBtn" type="button">Ordenar</button></div>
+    <div class="list-head"><h3 id="listTitle">Por prioridad</h3><div class="lh-r"><button class="link" id="sortBtn" type="button">Ordenar</button><div class="vmode" role="group" aria-label="Vista" id="vMode"><button type="button" data-mode="list" aria-pressed="true" aria-label="Ver como lista"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r=".6" fill="currentColor"/><circle cx="4" cy="12" r=".6" fill="currentColor"/><circle cx="4" cy="18" r=".6" fill="currentColor"/></svg></button><button type="button" data-mode="stage" aria-pressed="false" aria-label="Ver como vitrina"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2.5h5l3 8h-11z" opacity=".55"/><rect x="9" y="11" width="6" height="8" rx="1.6"/><path d="M5 21.5h14"/></svg></button></div></div></div>
     <ul class="group" id="list"></ul>
+    <div id="stage" hidden></div>
   </main>
 
   <main class="screen" id="vYou" hidden>
@@ -1019,6 +1085,10 @@ function render(){
   if(view==='cmp')return renderCmp();
   if(view==='you')return renderYou();
   const list=visible(),searching=!!query.trim();
+  const staged=mode==='stage'&&!sorting&&list.length>0;
+  $('vMode').style.setProperty('--m',mode==='stage'?1:0);$('vMode').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode));
+  $('list').hidden=staged;$('stage').hidden=!staged;
+  if(staged){$('nextBox').innerHTML='';$('sortBtn').hidden=true;$('listTitle').textContent=searching?`${list.length} resultado${list.length===1?'':'s'}`:tab==='wish'?'Tu vitrina de deseados':'Tu colección en vitrina';renderStage(list,wish);animRows=false;return}
   const top=tab==='wish'&&!searching&&!sorting?wish.sort((a,b)=>a.order-b.order)[0]:null;
   $('nextBox').innerHTML=top?`<article class="card next">
     ${photo(top)}
@@ -1047,6 +1117,61 @@ function render(){
   animRows=false;PF.mount($('list'));
 }
 let animRows=true;
+
+/* showcase ("vitrina"): every perfume gets the stage to itself, lit by a spotlight */
+let mode=localStorage.getItem('mp-mode')==='stage'?'stage':'list';const stageAt={};let stageKey='';
+function slideHtml(p,i,wish){
+  const s=srcOf(p),rank=wish.findIndex(x=>x.id===p.id)+1,mul=s&&!p.ownPhoto&&(p.blend||/\.jpe?g/i.test(p.src||'')||String(s).startsWith('blob:'))?'mul':'';
+  const dust=reduce?'':Array.from({length:9},(_,k)=>`<i class="dust" style="--x:${30+((k*37+i*13)%40)}%;--y:${18+((k*23+i*7)%38)}%;--s:${1.5+(k%3)}px;--d:${6+(k%4)*1.7}s;--dl:${-k*1.3}s;--dx:${(k%2?1:-1)*(8+k*3)}px"></i>`).join('');
+  const name=esc(p.name).replace(/&[^;]+;|./g,(c,o)=>`<span style="--c:${o}">${c}</span>`);
+  return`<article class="sl" data-sl="${i}" style="--t:${esc(p.tint||'#c9a27e')}">
+    <div class="sl-light"><i class="beam"></i><i class="lamp"></i><i class="pool"></i><i class="floor"></i>${dust}</div>
+    <button class="sl-bottle" type="button" data-open="${esc(p.id)}" aria-label="Ver ficha de ${esc(p.name)}">${s?`<img class="sl-img ${mul}" src="${esc(s)}" alt="" draggable="false" ${i>2?'loading="lazy"':''}>`:`<span class="sl-none">${icon('i-bottle',56)}</span>`}</button>
+    <span class="sl-plinth"></span>
+    <div class="sl-info">
+      <span class="sl-rank ${p.got?'own':rank===1?'top':''}">${p.got?'En tu colección':rank===1?`${icon('i-star',12)} Próxima compra`:`Prioridad ${rank}`}</span>
+      <h2>${name}</h2><div class="sl-sub">${[p.brand,KINDS[p.kind],p.year].filter(Boolean).map(esc).join(' · ')}</div>
+      ${p.accords?.length?`<div class="sl-acc">${p.accords.slice(0,3).map(([k],j)=>`<span style="--i:${j}"><i style="--c:${esc(accCol(k))}"></i>${esc(accName(k))}</span>`).join('')}</div>`:''}
+      ${p.lon||p.sil?`<div class="sl-meta" style="--i:3">${p.lon?`<span><b>${esc(hoursText(p)||fmt1(p.lon))}</b>duración</span>`:''}${p.sil?`<span><b>${SIL[lvl(p.sil,4)]}</b>proyección</span>`:''}</div>`:''}
+    </div></article>`;
+}
+function renderStage(list,wish){
+  const key=tab+'|'+list.map(p=>p.id).join(',');const S=$('stage');
+  const fresh=key!==stageKey||!S.querySelector('.stg');stageKey=key;
+  if(!fresh){stageFx();return}
+  const at=Math.min(stageAt[tab]||0,list.length-1);
+  S.innerHTML=`<div class="stg enter" style="--tc:${esc(list[at]?.tint||'#8a5a34')}">
+    <div class="stg-track" data-strack>${list.map((p,i)=>slideHtml(p,i,wish)).join('')}</div>
+    <button class="stg-arrow prev" type="button" data-step="-1" aria-label="Anterior">${icon('i-chev',18).replace('<svg','<svg style="transform:rotate(180deg)"')}</button>
+    <button class="stg-arrow next" type="button" data-step="1" aria-label="Siguiente">${icon('i-chev',18)}</button>
+    <div class="stg-foot"><span class="stg-count"><b>${at+1}</b> / ${list.length}</span>${list.length>1?`<div class="stg-thumbs">${list.map((p,i)=>{const s=srcOf(p);return`<button type="button" data-jump="${i}" aria-label="${esc(p.name)}">${s?`<img src="${esc(s)}" alt="" class="${p.ownPhoto?'':'mul'}" loading="lazy">`:icon('i-bottle',16)}</button>`}).join('')}</div>`:''}</div>
+  </div>`;
+  const tr=S.querySelector('[data-strack]');tr.style.scrollBehavior='auto';tr.scrollLeft=at*tr.clientWidth;tr.style.scrollBehavior='';
+  stageList=list;stageFx(true);setTimeout(()=>S.querySelector('.stg')?.classList.remove('enter'),1300);
+}
+let stageList=[],stageCur=-1,settleT=0;
+function stageFx(force){
+  const S=$('stage'),tr=S.querySelector('[data-strack]');if(!tr)return;
+  const w=tr.clientWidth||1,x=tr.scrollLeft/w,n=tr.children.length;
+  for(const [i,el] of [...tr.children].entries()){const p=Math.max(-1.5,Math.min(1.5,i-x));if(Math.abs(p)<1.6||force){el.style.setProperty('--p',p.toFixed(3));el.style.setProperty('--a',Math.min(1,Math.abs(p)).toFixed(3))}}
+  const cur=Math.round(x);
+  S.querySelector('.stg-count b').textContent=Math.min(n,cur+1);
+  S.querySelector('.prev').disabled=cur<=0;S.querySelector('.next').disabled=cur>=n-1;
+  clearTimeout(settleT);settleT=setTimeout(()=>settle(cur),force?0:110);
+}
+function settle(cur){
+  const S=$('stage'),tr=S.querySelector('[data-strack]');if(!tr||cur===stageCur&&tr.children[cur]?.classList.contains('on'))return;
+  stageCur=cur;stageAt[tab]=cur;
+  [...tr.children].forEach((el,i)=>el.classList.toggle('on',i===cur));
+  const p=stageList[cur];if(p)S.querySelector('.stg').style.setProperty('--tc',p.tint||'#8a5a34');
+  S.querySelectorAll('.stg-thumbs button').forEach((b,i)=>{b.classList.toggle('on',i===cur);if(i===cur){const bar=b.parentElement;bar.scrollTo({left:b.offsetLeft-bar.clientWidth/2+b.offsetWidth/2,behavior:reduce?'auto':'smooth'})}});
+}
+$('stage').addEventListener('scroll',e=>{if(e.target.matches?.('[data-strack]'))requestAnimationFrame(()=>stageFx())},{capture:true,passive:true});
+$('stage').addEventListener('click',e=>{const b=e.target.closest('[data-step],[data-jump]');if(!b)return;const tr=$('stage').querySelector('[data-strack]');const cur=Math.round(tr.scrollLeft/tr.clientWidth);const to=b.dataset.jump!=null?+b.dataset.jump:cur+ +b.dataset.step;tr.scrollTo({left:to*tr.clientWidth,behavior:reduce?'auto':'smooth'})});
+addEventListener('resize',()=>{if(mode==='stage'&&!$('stage').hidden){stageKey='';render()}});
+$('vMode').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(!b||b.dataset.mode===mode)return;
+  const go=()=>{mode=b.dataset.mode;localStorage.setItem('mp-mode',mode);sorting=false;stageKey='';animRows=true;render()};
+  if(document.startViewTransition&&!reduce)document.startViewTransition(go);else go()});
 
 /* reorder: up/down buttons and drag by the handle */
 async function setOrder(ids){const wish=ids.map(byId);for(const [i,p] of wish.entries()){if(p.order!==i){p.order=i;p.updated=Date.now();await put(p);markDirty(p.id)}}render()}
@@ -1176,7 +1301,7 @@ function morph(from,to,change){
 function openDetail(id,from){
   const was=detailId&&!$('pDetail').hidden;
   if(was){detailId=id;drawDetail();$('pDetail').scrollTo({top:0});return}
-  const el=$('pDetail'),src=from?.closest?.('li,article')?.querySelector('.ph');
+  const el=$('pDetail'),src=from?.closest?.('li,article')?.querySelector('.ph,.sl-img');
   const show=()=>{detailId=id;drawDetail();el.hidden=false;el.scrollTop=0;el.classList.add('in','vt');document.body.classList.add('pushed')};
   if(!morph(src,heroPh,show)){
     detailId=id;drawDetail();el.classList.remove('vt');el.hidden=false;el.scrollTop=0;
