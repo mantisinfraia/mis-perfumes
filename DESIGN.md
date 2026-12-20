@@ -1,54 +1,47 @@
 # Design
 
-Recorded from the built `index.html` (20/12/2026). The world is a warm consumer app: a tinted ground, white soft-cornered cards and one saturated action color.
+A warm, native-feeling iPhone app (installed PWA). The bottles and their colours are the decoration; the chrome stays quiet and follows iOS conventions. Mode: Operate. Platform guidance: impeccable `ios.md`.
 
-## Color (Restrained: neutrals and one action color)
+## Brand
 
-| Token | Value | Use |
-|---|---|---|
-| `--ground` | `#f8f1e8` | Page and sheet background |
-| `--surface` | `#f1e7da` | Segmented track, secondary buttons |
-| `--card` | `#ffffff` | Cards, list group, inputs |
-| `--border` / `--line` | `#e8dccd` / `#efe5d8` | Input borders / row dividers, meter tracks |
-| `--ink` / `--ink2` / `--ink3` | `#2a2420` / `#6b6058` / `#8c8077` | Text, secondary text, hints and icons |
-| `--act` / `--act-press` / `--act-soft` | `#c2410c` / `#9a3412` / `#fde8dc` | Action color only: primary buttons, FAB, links, active tab, selected choice |
-| `--data` | `#3b2f28` | Meter fills (longevity, projection) |
-| `--good` / `--good-soft` | `#2f7a4f` / `#e1f1e7` | "Le suma", "La tenés" and comparison winners |
+- Name: "Mis perfumes" with an orange full stop as the wordmark (`Mis perfumes.`), set in the serif display face.
+- Mark: the app icon (`icons/icon.svg`): a cream glass bottle with amber liquid, dark cap and two sparkles on a burnt-orange radial ground. Used in the large title, the collapsed nav title, the launch splash and the Settings signature.
+- Mascot: Perfumito is the same bottle with a face (`#pf` symbol): blinking eyes, mist puffs and moving pupils while it thinks. It lives in the floating bubble, the chat header and the empty states.
 
-Rules:
-- The action orange appears only on things you can press, or on the selected state of a control.
-- Accord colors (the `ACC` map) are data colors: they appear only in accord bars, dots and chips, never as UI chrome.
-- A bottle photo sits on a pale wash of its own juice color: `color-mix(in oklab, var(--t) 26%, #fff)`.
+## Color (one tint, semantic neutrals, light and dark)
+
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `--bg` | #f6f1ea | #100d0b | grouped background |
+| `--card` | #fff | #1d1815 | cards, grouped lists, sheet content |
+| `--label` / `--label2` / `--label3` | #1d1712 / 62% / 38% | #f6efe7 / 62% / 36% | text hierarchy |
+| `--tint` | #c2410c | #ff7a3d | everything you can press; nothing decorative |
+| `--good` | #2f7a4f | #5cc489 | owned, added, positive |
+| `--bad` | #d1342f | #ff5a52 | delete, dislikes |
+| `--mat` | 78% bg | 78% bg | blurred bars (tab bar, nav bar, composer) |
+
+Accord colours (ACC map) are data colours: only in accord bars, dots and chips.
 
 ## Type
 
-Figtree is the only family. Weights are 500 for body, 600 for labels, 700 for titles and buttons and 800 for the page title.
+- UI: SF (`-apple-system`), body 17 px, captions 13 px, 11 px floor.
+- Display: New York (`ui-serif`) for large titles, perfume names, note names and the wordmark.
+- Numbers: tabular, bold, 30 px for performance scores ("3,8 / 5").
 
-| Role | Size |
-|---|---|
-| Page title | 30px / 800, tracking -0.02em |
-| Sheet title, perfume in the hero | 22–26px / 800 |
-| Section title | 18px / 700 |
-| Body, inputs | 16px |
-| Secondary | 13–14px |
+## Structure
 
-## Shape and depth
-
-- Radii: 24px for cards and the list group, 18px for photo holders, 14px for buttons and inputs, 12px for choice chips, and 99px for badges, tags and pills.
-- One shadow for cards: `0 1px 2px #2a24200d, 0 6px 20px #2a24200f`.
+- Tab bar (sections only): Perfumes, Para vos, Comparar. Actions live in the nav bar: Ajustes (left), + Agregar (right).
+- Large titles collapse into a blurred nav bar after 44 px of scroll.
+- Detail is a pushed screen (slides from the right, the list recedes 24 %), back button plus left-edge swipe.
+- Sheets (add, edit, settings, passcode, note, pick, chat): grabber, Cancel / title / Done header, swipe down to dismiss, iOS curve `cubic-bezier(.32,.72,0,1)`.
+- Inset grouped lists for perfumes and actions; segmented control with a sliding thumb.
 
 ## Components
 
-- **Bottom bar**: Perfumes, a center FAB (+ Agregar) and Comparar. It stays fixed and clears the safe area.
-- **Segmented control**: Deseados and Colección with counts. The selected segment is a white pill.
-- **Next-purchase card**: photo, status badge, name, meters, a "Le suma a tu colección" box and two buttons (Ver ficha, La compré).
-- **List group**: one white card with rows (rank, photo, name, brand, accord dots, longevity word, "+ new accord") and dividers inset past the photo. In sorting mode each row gets up/down buttons and a drag handle.
-- **Meters**: segmented pills, always with a word and a plain-language range ("Duradera · 7 a 12 h").
-- **Bottom sheets** (`<dialog>`): detail, add with AI, edit, settings and the compare picker. Content sits in white panels on the ground color.
-- **Compare**: chips of the chosen perfumes, a verdict box with Fragrantica numbers, and columns per perfume with sections for Duración, Proyección, Acordes, Notas and Cuándo usarlo, plus "En común".
+- Next purchase card, perfume rows (rank, bottle, name, brand, accord dots, score), performance box (score, word, hours, vote distribution), accord bars, note tiles (round photo from Fragrantica, tap for the note sheet), chips for occasions and seasons, tips and likes/dislikes lists.
+- Charts (SVG, animated on entry): radar for taste profiles, horizontal bars for comparisons, donut for shares. Shared by "Para vos" and Perfumito.
+- Perfumito chat: user bubbles in tint, Perfumito text cards, chart cards, perfume cards with "+ Deseados"/"Ver", add cards with live status.
 
 ## Motion
 
-150–320ms with `cubic-bezier(.22,1,.36,1)`. Sheets slide up, buttons give press feedback, and buying a perfume sets off a small burst. Everything is disabled under `prefers-reduced-motion`.
-
-Not canonized: the "Próxima compra" badge above the perfume name is a status marker for that one card, not a pattern for labels above headings.
+Press feedback (scale .97) on every control; push 450 ms and sheets 500 ms on the iOS curve; bars grow from the left; radar pops in; launch splash 0.75 s. `prefers-reduced-motion` turns all of it into instant changes and stops the bubble's bob.
