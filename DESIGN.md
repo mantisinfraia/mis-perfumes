@@ -6,7 +6,7 @@ A warm, native-feeling iPhone app (installed PWA). The bottles and their colours
 
 - Name: "Mis perfumes" with an orange full stop as the wordmark (`Mis perfumes.`), set in the serif display face.
 - Mark: the app icon (`icons/icon.svg`): a cream glass bottle with amber liquid, dark cap and two sparkles on a burnt-orange radial ground. Used in the large title, the collapsed nav title, the launch splash and the Settings signature.
-- Mascot: Perfumito is the same bottle with a face (`#pf` symbol): blinking eyes, mist puffs and moving pupils while it thinks. It lives in the floating bubble, the chat header and the empty states.
+- Mascot: Perfumito is the same bottle with a face, drawn inline (`PF` in index.html) so each part can move. He breathes, blinks at irregular intervals (sometimes twice), follows the finger with his eyes and makes a random gesture every 5 to 11 s (hop, look, tilt, smile, stretch, spray, wink). States: idle, listen, think (mist puffs), talk, and sleep after 45 s alone. His liquid sloshes on a damped spring when he hops, is dragged or the page scrolls. He celebrates when a perfume is added or bought and looks sad on errors. The bubble can be dragged and snaps to either side. Same technique as Tito in mantis-factura.
 
 ## Color (one tint, semantic neutrals, light and dark)
 
@@ -39,9 +39,14 @@ Accord colours (ACC map) are data colours: only in accord bars, dots and chips.
 ## Components
 
 - Next purchase card, perfume rows (rank, bottle, name, brand, accord dots, score), performance box (score, word, hours, vote distribution), accord bars, note tiles (round photo from Fragrantica, tap for the note sheet), chips for occasions and seasons, tips and likes/dislikes lists.
+- Bottle photos: whole Fragrantica photos on a white background, multiplied onto a light porcelain tile tinted with the perfume's colour (`.ph.blend`). They are never cut out, because cutting ate clear glass. The user's own photos keep the old treatment.
+- Notes: a library ships with the app (`data/notes.json`, about 440 notes) with a Spanish explanation, family and a Wikipedia photo (`img/notes/`). Notes without a meaningful photo (synthetic molecules, accords) get an illustrated orb in the family colour with its glyph (`g-*` symbols). The note sheet opens on a full-width photo hero with the name over a gradient, the explanation, "Preguntale a Perfumito" and your perfumes with that note.
+- Notes pyramid: "Cómo evoluciona en tu piel". Three tiers (top 76 %, heart 89 %, base 100 % wide; amber, rose and brown) light up as a time slider moves from "Recién" to the perfume's last hour. It plays once on its own when it comes into view and states what you smell at that moment.
+- Detail hero: an aura in the perfume's colour, a floating bottle with rising mist, and parallax on scroll. Opening a perfume from the list morphs its bottle into the hero (View Transitions, iOS 18+).
+- Voice: a mic in the composer uses the phone's speech recognition (es-AR). When you spoke, Perfumito answers out loud (speaker toggle in the chat header) and then listens again.
 - Charts (SVG, animated on entry): radar for taste profiles, horizontal bars for comparisons, donut for shares. Shared by "Para vos" and Perfumito.
 - Perfumito chat: user bubbles in tint, Perfumito text cards, chart cards, perfume cards with "+ Deseados"/"Ver", add cards with live status.
 
 ## Motion
 
-Press feedback (scale .97) on every control; push 450 ms and sheets 500 ms on the iOS curve; bars grow from the left; radar pops in; launch splash 0.75 s. `prefers-reduced-motion` turns all of it into instant changes and stops the bubble's bob.
+Press feedback (scale .97) on every control; push 450 ms and sheets 500 ms on the iOS curve; bars grow from the left; radar pops in; launch splash 0.75 s. `prefers-reduced-motion` turns all of it into instant changes and stops the bubble's bob, Perfumito's gestures, the pyramid autoplay, the aura and the bottle morph.
