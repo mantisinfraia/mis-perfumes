@@ -210,8 +210,9 @@ export default async function handler(req, res) {
       url,
       confidence: d.confidence,
     };
-    await savePerfume(perfume);
-    return res.status(200).json({ ...perfume, image: await bottleImage(url) });
+    const image = await bottleImage(url);
+    await savePerfume(perfume, { image, query });
+    return res.status(200).json({ ...perfume, image });
   } catch (err) {
     return sendError(res, err);
   }

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f6f1ea" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#100d0b" media="(prefers-color-scheme: dark)">
-<meta name="app-version" content="20261220191403">
+<meta name="app-version" content="20261220192027">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Perfumes">
@@ -42,7 +42,10 @@ FINISH: spring-like motion on the iOS sheet curve, press feedback on every contr
   --mat:rgba(22,18,15,.78);--shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
 }}
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:clip}
+/* a phone app shows no scrollbars: every scroller keeps scrolling by touch, without the bar */
+*{scrollbar-width:none}
+*::-webkit-scrollbar{display:none;width:0;height:0}
 body{margin:0;background:var(--bg);color:var(--label);font:17px/1.4 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip;-webkit-tap-highlight-color:transparent;letter-spacing:-.01em}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
 input,textarea{font:inherit;color:inherit}
@@ -315,6 +318,66 @@ textarea{min-height:90px;resize:vertical}
 .drow .badge{font-size:11px;padding:3px 8px}
 .dempty{padding:28px 16px;text-align:center;color:var(--label2);font-size:15px}
 .prompts{display:flex;flex-wrap:wrap;gap:8px}
+/* detail: sections rise into place as they scroll in */
+#detail .rv{opacity:0;transform:translateY(18px) scale(.985);transition:opacity .6s var(--ease),transform .7s var(--spring)}
+#detail .rv.in{opacity:1;transform:none}
+/* tips: swipeable illustrated cards */
+.tipdeck{display:grid;grid-auto-flow:column;grid-auto-columns:82%;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:2px 16px 6px;overscroll-behavior-x:contain}
+.tip{scroll-snap-align:center;position:relative;border-radius:20px;padding:16px 16px 18px;min-height:150px;display:flex;flex-direction:column;gap:10px;color:var(--label);background:linear-gradient(150deg,color-mix(in srgb,var(--c) 22%,var(--card)) 0%,var(--card) 62%);box-shadow:inset 0 0 0 .5px color-mix(in srgb,var(--c) 30%,transparent);overflow:hidden}
+.tip::after{content:'';position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--c) 30%,transparent),transparent 70%)}
+.tip .torb{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;color:#fff;background:radial-gradient(circle at 30% 25%,color-mix(in srgb,var(--c) 60%,#fff),var(--c));box-shadow:0 6px 16px color-mix(in srgb,var(--c) 40%,transparent)}
+.tip .tk{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:color-mix(in srgb,var(--c) 75%,var(--label))}
+.tip .tn{position:absolute;right:14px;bottom:10px;font-size:40px;font-weight:800;opacity:.07;letter-spacing:-.04em}
+.tip p{margin:0;font-size:15.5px;line-height:1.45}
+.tipdots{display:flex;justify-content:center;gap:6px;margin-top:8px}
+.tipdots i{width:6px;height:6px;border-radius:3px;background:var(--label3);opacity:.45;transition:width .35s var(--spring),opacity .3s,background .3s}
+.tipdots i.on{width:18px;opacity:1;background:var(--tint)}
+/* what people say */
+.vibe{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.vibe .vb{flex:1;height:10px;border-radius:5px;overflow:hidden;display:flex;background:var(--fill)}
+.vibe .vb i{height:100%;transform-origin:left;animation:barGrow 1s var(--spring) both}
+.vibe span{font-size:13px;font-weight:600;color:var(--label2);white-space:nowrap}
+.quotes{display:grid;gap:8px}
+.quote{position:relative;display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:start;padding:11px 12px;border-radius:16px;background:color-mix(in srgb,var(--c) 9%,var(--card2,var(--fill)));font-size:15px;line-height:1.42}
+.quote .qi{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:16px;background:var(--c)}
+.rv.in .quote{animation:rowIn .55s var(--spring) both;animation-delay:calc(var(--i)*70ms)}
+.qh{font-size:13px;font-weight:700;color:var(--label2);margin:12px 2px 6px;text-transform:uppercase;letter-spacing:.04em}
+.qh:first-of-type{margin-top:0}
+/* showcase of similar perfumes */
+.vitrine{position:relative;margin:4px -16px 0;padding:6px 0 4px}
+.vtrack{display:grid;grid-auto-flow:column;grid-auto-columns:46%;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 16px 18px;overscroll-behavior-x:contain;perspective:900px}
+.vcard{--k:0;scroll-snap-align:center;position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;padding:12px 10px 14px;border-radius:22px;color:var(--label);overflow:hidden;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--t) 26%,#1c1714) 0%,#15110f 100%);box-shadow:0 14px 30px rgba(0,0,0,.22),inset 0 0 0 .5px rgba(255,255,255,.12);
+  transform:scale(calc(1 - var(--k)*.07)) rotateY(calc(var(--k)*var(--dir,1)*-9deg));transition:transform .25s ease-out}
+.vcard::before{content:'';position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.16) 0%,rgba(255,255,255,0) 32%,rgba(255,255,255,0) 70%,rgba(255,255,255,.06) 100%);pointer-events:none}
+.vcard .vlight{position:absolute;top:-30%;left:50%;width:140%;height:80%;transform:translateX(-50%);background:radial-gradient(ellipse at 50% 30%,color-mix(in srgb,var(--t) 55%,#fff8ee) 0%,transparent 62%);opacity:.55;pointer-events:none}
+.vcard .vbot{position:relative;width:100%;aspect-ratio:3/4;display:grid;place-items:end center;margin-bottom:4px}
+.vcard .vbot img{position:relative;z-index:1;max-width:84%;max-height:100%;object-fit:contain;filter:drop-shadow(0 10px 12px rgba(0,0,0,.45));animation:vfloat 5s ease-in-out infinite;animation-delay:calc(var(--i)*-.8s)}
+.vcard .vbot img.blend{background:#fff;border-radius:12px;padding:6%;mix-blend-mode:normal;filter:drop-shadow(0 8px 12px rgba(0,0,0,.35))}
+.vcard .vbot .vnone{width:56%;aspect-ratio:3/4;border-radius:14px;display:grid;place-items:center;color:rgba(255,255,255,.55);background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.03));box-shadow:inset 0 0 0 .5px rgba(255,255,255,.2)}
+.vcard .vshelf{width:92%;height:10px;border-radius:50%;background:radial-gradient(ellipse at 50% 30%,rgba(255,255,255,.35),rgba(255,255,255,.05) 60%,transparent 72%);margin:-4px 0 8px}
+@keyframes vfloat{50%{transform:translateY(-5px)}}
+.vcard b{font-size:14.5px;font-weight:650;color:#fff;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.4em}
+.vcard .vbr{font-size:12px;color:rgba(255,255,255,.62);margin-top:2px}
+.vcard .vdots{display:flex;gap:4px;margin-top:8px}
+.vcard .vdots i{width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 0 1.5px rgba(0,0,0,.25)}
+.vcard .vm{position:absolute;top:10px;right:10px;z-index:2;font-size:11.5px;font-weight:800;padding:4px 8px;border-radius:99px;color:#1a1410;background:color-mix(in srgb,var(--t) 40%,#fff3e3)}
+.vcard .vtag{position:absolute;top:10px;left:10px;z-index:2;font-size:10.5px;font-weight:700;padding:4px 7px;border-radius:99px;color:#fff;background:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.vcard .vown{position:absolute;bottom:10px;right:10px;font-size:10.5px;font-weight:700;padding:3px 7px;border-radius:99px;color:#0e2a1a;background:#8fd8ab}
+/* quick compare sheet for a similar perfume */
+.simhero{position:relative;text-align:center;padding:10px 12px 18px;border-radius:24px;margin-bottom:12px;overflow:hidden;color:#fff;background:linear-gradient(180deg,color-mix(in srgb,var(--t) 30%,#1c1714),#120e0c)}
+.simhero::before{content:'';position:absolute;top:-40%;left:50%;width:120%;height:90%;transform:translateX(-50%);background:radial-gradient(ellipse,color-mix(in srgb,var(--t) 60%,#fff8ee),transparent 65%);opacity:.5}
+.simhero img{position:relative;height:210px;max-width:70%;object-fit:contain;filter:drop-shadow(0 16px 18px rgba(0,0,0,.5));animation:orbIn .7s var(--spring) both,vfloat 5s 1s ease-in-out infinite}
+.simhero img.blend{background:#fff;border-radius:16px;padding:10px}
+.simhero h2{position:relative;margin:10px 0 2px;font-size:24px;letter-spacing:-.02em}
+.simhero p{position:relative;margin:0;color:rgba(255,255,255,.7);font-size:14px}
+.simhero .ring{position:relative;display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-size:13px;font-weight:700;padding:5px 11px;border-radius:99px;background:rgba(255,255,255,.14)}
+.vs{display:grid;gap:12px}
+.vs .vrow{display:grid;grid-template-columns:86px 1fr;gap:10px;align-items:center;font-size:13.5px}
+.vs .vbars{display:grid;gap:4px}
+.vs .vbars span{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--label2)}
+.vs .vbars span i{flex:none;height:8px;border-radius:4px;width:calc(var(--w)*1%);max-width:70%;background:var(--c);transform-origin:left;animation:barGrow .9s var(--spring) both}
+@media (prefers-reduced-motion:reduce){#detail .rv{opacity:1;transform:none;transition:none}.vcard .vbot img,.simhero img{animation:none}.vcard{transform:none}}
 .prompt{min-height:38px;padding:0 14px;border-radius:99px;background:var(--card);box-shadow:var(--shadow);font-size:14.5px;font-weight:500;color:var(--label)}
 
 /* Perfumito bubble */
@@ -1140,6 +1203,47 @@ async function loadNoteLib(){
     for(const n of j.notes){const e={es:n.es,en:n.en,family:n.f,kind:n.k,description:n.d,image:n.i||'',credit:n.c||''};for(const k of [slug(n.en),slug(n.es),simplify(n.en),simplify(n.es),...(n.a||[])])if(k&&!NOTEIDX[k])NOTEIDX[k]=e}
   }catch(e){}
 }
+/* similar perfumes: shipped catalog (data/similar.json, photos in img/sim) so the showcase costs no AI */
+const SIMIDX={};
+const simKey=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\b(by|giorgio|for men|eau de parfum|edp)\b/g,' ').replace('9 pm','9pm').replace('absolu aventus','aventus absolu').replace('emporio armani','armani').replace(/\([^)]*\)/g,' ').replace(/[^a-z0-9]+/g,' ').trim();
+async function loadSimLib(){
+  try{const j=await (await fetch('data/similar.json',{cache:'no-cache'})).json();
+    for(const [k,d] of Object.entries(j.items||{})){SIMIDX[k]=d;for(const a of [simKey(d.brand+' '+d.name),...(d.alias||[])])if(a&&!SIMIDX[a])SIMIDX[a]=d}
+  }catch(e){}
+}
+// a similar name resolves to a perfume the user already has, to the shipped catalog, or to plain text
+function simResolve(name){
+  const k=simKey(name);
+  const own=items.find(x=>{const o=simKey(x.brand+' '+x.name);return o===k||(o.length>8&&(k.endsWith(o)||o.endsWith(k)))});
+  if(own)return{own,d:own,src:srcOf(own),name:own.name,brand:own.brand,blend:own.blend&&!own.ownPhoto};
+  const d=SIMIDX[k];if(d)return{d,src:d.src,name:d.name,brand:d.brand,blend:true};
+  const parts=name.split(' ');return{name:parts.length>2?parts.slice(1).join(' '):name,brand:parts.length>2?parts[0]:'',d:null};
+}
+// Names the shipped catalog doesn't know: first the database (no AI), then a background lookup that
+// stores the perfume and its photo in the database for good. At most 8 lookups a day, one at a time.
+const simAsked=new Set();let simQ=[],simBusy=false;
+async function simFill(names){
+  const want=names.filter(n=>!simResolve(n).d&&!simAsked.has(simKey(n)));if(!want.length||!cfg().pass)return;
+  want.forEach(n=>simAsked.add(simKey(n)));
+  let j;try{j=await api('/api/similar',{names:want})}catch(e){return}
+  let got=0;for(const [n,d] of Object.entries(j.found||{})){addSim(n,d);got++}
+  if(got)redrawVitrine();
+  if(j.available)for(const n of j.missing||[])if(!simQ.includes(n))simQ.push(n);
+  simWork();
+}
+function addSim(q,d){const e={...d,src:d.image||d.src||'',tint:d.tint||'#b98a5e'};delete e.image;SIMIDX[simKey(q)]=e;SIMIDX[simKey(e.brand+' '+e.name)]=e}
+function redrawVitrine(){const vt=$('detail')?.querySelector('[data-vtrack]');const p=byId(detailId);if(!vt||!p||$('pDetail').hidden)return;const x=vt.scrollLeft;vt.closest('.box').outerHTML=vitrineHtml(p).replace('class="box rv"','class="box rv in"');initDetailFx();const nv=$('detail').querySelector('[data-vtrack]');if(nv)nv.scrollLeft=x}
+async function simWork(){
+  if(simBusy||!simQ.length)return;
+  const day=new Date().toDateString(),used=JSON.parse(localStorage.getItem('mp-simday')||'{}');if(used.d!==day){used.d=day;used.n=0}
+  if(used.n>=8)return;
+  simBusy=true;const n=simQ.shift();used.n++;localStorage.setItem('mp-simday',JSON.stringify(used));
+  try{const d=await lookup(n);if(d?.name){addSim(n,d);redrawVitrine()}}catch(e){}
+  simBusy=false;setTimeout(simWork,800);
+}
+const matchPct=(a,b)=>a?.accords?.length&&b?.accords?.length?Math.round(cosine(vec(a),vec(b))*100):null;
+const TIPK=[[/spray|atomiz|pulveriz|disparo|dosis|aplicaci/i,'Dosis','g-drop','#d9822b'],[/piel|cuello|mu[ñn]eca|pecho|ropa|nuca|detr[aá]s|hidrat|crema/i,'Dónde','g-flower','#e8457a'],[/invierno|verano|oto[ñn]o|primavera|fr[ií]o|calor|noche|d[ií]a|clima|oficina|cita|salida|evento/i,'Cuándo','g-cloud','#4f9fd9'],[/capa|layer|combin|mezcl/i,'Combiná','g-glass','#a690e6'],[/macer|repos|lote|batch|paciencia|semana/i,'Paciencia','g-molecule','#5fb387'],[/evit|no |cuidado|ojo|exager|satur/i,'Ojo','g-wave','#c2410c']];
+const tipKind=t=>TIPK.find(([r])=>r.test(t))||[null,'Consejo','g-sweet','var(--tint)'];
 function noteInfo(n){const o=noteObj(n);for(const k of [slug(o.en),slug(o.es),simplify(o.en),simplify(o.es)])if(k&&NOTEIDX[k])return NOTEIDX[k];const c=noteCache[noteKey(o)];return c?{...c,ai:true}:null}
 function noteVisual(info,es,size){
   if(info?.image)return`<span class="nimg"><img src="${esc(info.image)}" alt="" loading="lazy" ${info.ai?'referrerpolicy="no-referrer"':''}></span>`;
@@ -1205,10 +1309,10 @@ function drawDetail(){
     ${p.accords?.length?`<div class="box"><h3>A qué huele</h3><div class="acc">${p.accords.slice(0,8).map(([k,w])=>`<div><span>${esc(accName(k))}</span><span class="bar"><i style="--w:${w}%;--c:${esc(accCol(k))}"></i></span></div>`).join('')}</div></div>`:''}
     ${pyr?pyramidHtml(p):''}
     ${p.occasions?.length||p.seasons?.length?`<div class="box"><h3>Cuándo usarlo</h3><div class="chips" style="justify-content:flex-start">${(p.occasions||[]).map(o=>`<span class="chip">${esc(OCC[o]||o)}</span>`).join('')}${(p.seasons||[]).map(s=>SEASONS[s]?`<span class="chip">${SEASONS[s]}</span>`:'').join('')}</div></div>`:''}
-    ${p.tips?.length?`<div class="box"><h3>Consejos</h3><ul class="ulist" style="--b:'✦'">${p.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`:''}
-    ${p.likes?.length||p.dislikes?.length?`<div class="box"><h3>Lo que dice la gente en Fragrantica</h3><div class="two">${p.likes?.length?`<ul class="ulist" style="--b:'+';--c:var(--good)">${p.likes.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}${p.dislikes?.length?`<ul class="ulist" style="--b:'–';--c:var(--bad)">${p.dislikes.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}</div></div>`:''}
+    ${p.tips?.length?`<div class="box"><h3>Consejos <span class="more">${p.tips.length} · deslizá</span></h3><div class="tipdeck" data-deck>${p.tips.map((t,i)=>{const [,k,g,c]=tipKind(t);return`<article class="tip" style="--c:${c}"><span class="torb">${icon(g,22)}</span><span class="tk">${k}</span><p>${esc(t)}</p><span class="tn">${i+1}</span></article>`}).join('')}</div><div class="tipdots">${p.tips.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div></div>`:''}
+    ${p.likes?.length||p.dislikes?.length?(()=>{const L=p.likes||[],D=p.dislikes||[],t=L.length+D.length;return`<div class="box"><h3>Lo que dice la gente</h3><div class="vibe"><span>${L.length>D.length*1.5?'Gusta mucho':L.length>=D.length?'Gusta, con reparos':'Divide opiniones'}</span><div class="vb"><i style="width:${L.length/t*100}%;background:var(--good)"></i><i style="width:${D.length/t*100}%;background:var(--bad);animation-delay:.2s"></i></div></div><div class="quotes">${L.length?`<div class="qh">Lo que aman</div>${L.map((x,i)=>`<div class="quote" style="--c:var(--good);--i:${i}"><span class="qi">+</span><span>${esc(x)}</span></div>`).join('')}`:''}${D.length?`<div class="qh">Lo que critican</div>${D.map((x,i)=>`<div class="quote" style="--c:var(--bad);--i:${i+L.length}"><span class="qi">–</span><span>${esc(x)}</span></div>`).join('')}`:''}</div><p class="sub" style="font-size:12px;margin:10px 2px 0">Resumen de las reseñas de Fragrantica.</p></div>`})():''}
     ${!p.got&&insight(p)?`<div class="box"><h3>Contra tu colección</h3>${insightHtml(p,true)}</div>`:''}
-    ${p.inspiredBy||p.similar?.length?`<p class="cap">Parecidos</p><ul class="group" style="--inset:16px">${[...new Set([p.inspiredBy,...(p.similar||[])].filter(Boolean))].slice(0,6).map(s=>`<li><button class="cell press" type="button" data-ask="¿Cómo se compara ${esc(p.name)} con ${esc(s)}?"><span class="grow">${esc(s)}${s===p.inspiredBy?' <span class="sub">· inspiración</span>':''}</span><svg class="chev" width="16" height="16"><use href="#i-chev"/></svg></button></li>`).join('')}</ul>`:''}
+    ${p.inspiredBy||p.similar?.length?vitrineHtml(p):''}
     ${p.notes?`<div class="box" style="margin-top:12px"><h3>Tus notas</h3><p style="white-space:pre-wrap">${esc(p.notes)}</p></div>`:''}
     <p class="cap">Acciones</p>
     <ul class="group" style="--inset:58px">
@@ -1219,7 +1323,50 @@ function drawDetail(){
     </ul>
     ${/^https:\/\/([a-z0-9-]+\.)*fragrantica\.com\//i.test(p.url||'')?`<a class="ext" href="${esc(p.url)}" target="_blank" rel="noopener">Ver en Fragrantica ${icon('i-ext',16)}</a>`:''}`;
   $('dNav').classList.remove('solid');
-  initPyramid();
+  initPyramid();initDetailFx();
+}
+function vitrineHtml(p){
+  const names=[...new Set([p.inspiredBy,...(p.similar||[])].filter(Boolean).flatMap(s=>s.replace(/\([^)]*\)/g,'').split('/').map(x=>x.trim())).filter(Boolean))].slice(0,8);
+  const cards=names.map((s,i)=>{const r=simResolve(s),m=matchPct(p,r.d),insp=p.inspiredBy&&s===p.inspiredBy.replace(/\([^)]*\)/g,'').split('/')[0].trim();
+    const tint=r.d?.tint||'#b98a5e';
+    return`<button class="vcard press" type="button" style="--t:${esc(tint)};--i:${i}" ${r.own?`data-open="${esc(r.own.id)}"`:`data-sim="${esc(s)}"`}><span class="vlight"></span>${m!=null?`<span class="vm">${m}%</span>`:''}${insp?'<span class="vtag">Inspiración</span>':''}<span class="vbot">${r.src?`<img src="${esc(r.src)}" alt="" loading="lazy" draggable="false" class="${r.blend?'blend':''}">`:`<span class="vnone">${icon('i-bottle',30)}</span>`}</span><span class="vshelf"></span><b>${esc(r.name)}</b><span class="vbr">${esc(r.brand||'')}</span>${r.d?.accords?.length?`<span class="vdots">${r.d.accords.slice(0,4).map(([k])=>`<i style="--c:${esc(accCol(k))}"></i>`).join('')}</span>`:''}${r.own?`<span class="vown">${r.own.got?'La tenés':'Deseado'}</span>`:''}</button>`}).join('');
+  setTimeout(()=>simFill(names),600);
+  return`<div class="box rv" style="padding-bottom:6px"><h3>Parecidos <span class="more">% = cuánto se parecen sus acordes</span></h3><div class="vitrine"><div class="vtrack" data-vtrack>${cards}</div></div></div>`;
+}
+// scroll-linked polish of the detail: sections reveal, the showcase turns like a carousel, tip dots follow
+function initDetailFx(){
+  const root=$('pDetail'),boxes=[...$('detail').querySelectorAll(':scope > .box')];
+  if(!reduce&&'IntersectionObserver' in window){boxes.forEach(b=>{if(b.getBoundingClientRect().top>innerHeight*.9)b.classList.add('rv')});
+    const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{root,threshold:.12,rootMargin:'0px 0px -6% 0px'});
+    $('detail').querySelectorAll('.rv').forEach(b=>{if(b.getBoundingClientRect().top<innerHeight*.9)b.classList.add('in');else io.observe(b)})}
+  const vt=$('detail').querySelector('[data-vtrack]');
+  if(vt&&!reduce){const turn=()=>{const r=vt.getBoundingClientRect(),c=r.left+r.width/2;for(const el of vt.children){const b=el.getBoundingClientRect(),d=(b.left+b.width/2-c)/r.width;el.style.setProperty('--k',Math.min(1,Math.abs(d)*1.6).toFixed(3));el.style.setProperty('--dir',d<0?-1:1)}};vt.addEventListener('scroll',()=>requestAnimationFrame(turn),{passive:true});turn()}
+  const deck=$('detail').querySelector('[data-deck]');
+  if(deck){const dots=deck.nextElementSibling?.children;deck.addEventListener('scroll',()=>{const i=Math.round(deck.scrollLeft/(deck.children[0].offsetWidth+10));[...(dots||[])].forEach((d,j)=>d.classList.toggle('on',j===i))},{passive:true})}
+}
+
+/* quick compare sheet for a similar perfume from the showcase (uses the drill sheet) */
+let simOpen=null;
+function openSim(name){
+  const p=byId(detailId),r=simResolve(name),d=r.d;simOpen=name;
+  if(!d){openChat(`¿Cómo se compara ${p.brand} ${p.name} con ${name}?`,p.id);return}
+  const m=matchPct(p,d),shared=(d.accords||[]).filter(([k])=>(p.accords||[]).some(a=>a[0]===k)).map(a=>a[0]),dup=findDup(d);
+  const bar=(lbl,a,b,max,W)=>a||b?`<div class="vrow"><span>${lbl}</span><div class="vbars"><span><i style="--w:${(a||0)/max*100};--c:var(--label3)"></i>${esc(p.name)} ${a?'· '+W[lvl(a,max)]:''}</span><span><i style="--w:${(b||0)/max*100};--c:${esc(d.tint||'var(--tint)')}"></i>${esc(d.name)} ${b?'· '+W[lvl(b,max)]:''}</span></div></div>`:'';
+  $('drillBody').innerHTML=`<div class="simhero" style="--t:${esc(d.tint||'#b98a5e')}">${r.src?`<img src="${esc(r.src)}" alt="" class="${r.blend?'blend':''}">`:''}<h2 id="drillTitle">${esc(d.name)}</h2><p>${esc(d.brand||'')}${d.year?' · '+esc(d.year):''}</p>${m!=null?`<span class="ring">Se parece ${m}% a ${esc(p.name)}</span>`:''}</div>
+    ${d.summary?`<div class="box"><p style="margin:0">${esc(d.summary)}</p></div>`:''}
+    <div class="box"><h3>Frente a ${esc(p.name)}</h3><div class="vs">${bar('Duración',p.lon,d.lon,5,LON)}${bar('Proyección',p.sil,d.sil,4,SIL)}</div>
+      ${shared.length?`<div class="qh" style="margin-top:14px">Comparten</div><div class="chips" style="justify-content:flex-start">${shared.map(k=>`<span class="chip"><i style="--c:${esc(accCol(k))}"></i>${esc(accName(k))}</span>`).join('')}</div>`:''}
+      ${(d.accords||[]).filter(([k])=>!shared.includes(k)).length?`<div class="qh" style="margin-top:12px">Lo distinto</div><div class="chips" style="justify-content:flex-start">${d.accords.filter(([k])=>!shared.includes(k)).slice(0,5).map(([k])=>`<span class="chip new"><i style="--c:${esc(accCol(k))}"></i>${esc(accName(k))}</span>`).join('')}</div>`:''}</div>
+    ${d.accords?.length?`<div class="box"><h3>A qué huele</h3><div class="acc">${d.accords.slice(0,6).map(([k,w])=>`<div><span>${esc(accName(k))}</span><span class="bar"><i style="--w:${w}%;--c:${esc(accCol(k))}"></i></span></div>`).join('')}</div></div>`:''}
+    <div style="display:grid;gap:10px;margin-top:4px">${dup?`<button class="btn wide main" type="button" data-open-close="${esc(dup.id)}">Ver su ficha</button>`:`<button class="btn wide main" type="button" data-simadd>${icon('i-plus',18)}Sumar a deseados</button>`}
+    <button class="btn wide" type="button" data-ask="Compará ${esc(p.brand+' '+p.name)} con ${esc(d.brand+' '+d.name)}: en qué se parecen, en qué no y cuál me conviene" data-ctx="${esc(p.id)}">${icon('i-chat',18)}Que los compare Perfumito</button></div>`;
+  $('drillBody').scrollTop=0;openSheet($('dDrill'));
+}
+async function simAdd(btn){
+  const r=simResolve(simOpen),d=r.d;if(!d)return;btn.disabled=true;
+  const p=await fromLookup({...d,image:d.src},{...newBase(false),name:d.name,brand:d.brand});
+  p.aiAt=Date.now();await save(p);PF.react('yay');burst(btn);closeSheet($('dDrill'));toast(`${p.name} sumado a deseados`,async()=>{await remove(p.id)});
+  if(!$('pDetail').hidden)drawDetail();
 }
 
 /* note sheet: from the library; only a note missing from it is asked to the AI */
@@ -1261,13 +1408,15 @@ document.querySelectorAll('dialog').forEach(dl=>{
 
 /* actions */
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-tab],[data-view],[data-open],[data-open-close],[data-got],[data-edit],[data-del],[data-cmp],[data-uncmp],[data-up],[data-down],[data-refresh],[data-close],[data-add],[data-note],[data-ask],[data-addq],[data-goto],[data-tier],[data-drill],#cmpAdd');if(!t)return;
+  const t=e.target.closest('[data-tab],[data-view],[data-open],[data-open-close],[data-got],[data-edit],[data-del],[data-cmp],[data-uncmp],[data-up],[data-down],[data-refresh],[data-close],[data-add],[data-note],[data-ask],[data-addq],[data-goto],[data-tier],[data-drill],[data-sim],[data-simadd],#cmpAdd');if(!t)return;
   const d=t.dataset;
   if(d.tab){tab=d.tab;sorting=false;animRows=true;render();scrollTo({top:0})}
   else if(d.view){if(view===d.view){scrollTo({top:0,behavior:'smooth'});return}view=d.view;sorting=false;animRows=true;render();scrollTo({top:0});navSolid()}
   else if(d.open)openDetail(d.open,t);
   else if(d.openClose){closeSheet($('dNote'));closeSheet($('dChat'));closeSheet($('dDrill'));openDetail(d.openClose)}
   else if(d.drill)openDrill(d.drill);
+  else if(d.sim)openSim(d.sim);
+  else if('simadd' in d)simAdd(t);
   else if(d.got)toggleGot(d.got,t);
   else if(d.edit)openEdit(byId(d.edit));
   else if(d.del)delItem(d.del);
@@ -1692,7 +1841,7 @@ async function applyData(all){
   for(const x of all){const f=FACTS[x.id];if(f&&x.accords===undefined){Object.assign(x,f);await put(x)}}
   for(const p of SEED){if(done.includes(p.id)||all.some(x=>x.id===p.id))continue;const n={...p,order:all.length?next++:p.order};all.push(n);await put(n)}
   try{localStorage.setItem('mis-perfumes-seeded',JSON.stringify(SEED.map(p=>p.id)))}catch(e){}
-  await Promise.all([applyData(all),loadNoteLib()]);
+  await Promise.all([applyData(all),loadNoteLib(),loadSimLib()]);
   items=all;render();setTimeout(()=>$('splash')?.remove(),1300);
   setTimeout(async()=>{await pullCloud();refreshMany(true)},1500);
   if(!idb)toast('Este navegador no deja guardar: los cambios se pierden al cerrar.');

@@ -72,3 +72,19 @@ export function fragranticaUrl(u) {
     return "";
   }
 }
+
+// Loose perfume key shared with the app (index.html simKey): "By Kilian Angels' Share" and
+// "Kilian Angels Share" meet on the same key, so a similar name finds the stored perfume.
+export const simKey = (s) =>
+  String(s || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/\b(by|giorgio|for men|eau de parfum|edp)\b/g, " ")
+    .replace("9 pm", "9pm")
+    .replace("absolu aventus", "aventus absolu")
+    .replace("emporio armani", "armani")
+    .replace(/\([^)]*\)/g, " ")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim()
+    .slice(0, 120);

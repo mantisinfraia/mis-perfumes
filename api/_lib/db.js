@@ -2,7 +2,7 @@
 // resolved note is stored, so the catalog and its relations grow with use.
 // Without DATABASE_URL every function returns null/[] and the app keeps working.
 import { neon } from "@neondatabase/serverless";
-import { slug } from "./http.js";
+import { slug, simKey } from "./http.js";
 
 let sql = null, ready = null;
 const url = () => process.env.DATABASE_URL || process.env.POSTGRES_URL || "";
@@ -24,6 +24,9 @@ export async function db() {
       perfume text NOT NULL REFERENCES perfumes(slug) ON DELETE CASCADE,
       other text NOT NULL, PRIMARY KEY (perfume, other))`;
     await sql`ALTER TABLE notes ADD COLUMN IF NOT EXISTS kind text NOT NULL DEFAULT ''`;
+    // bottle photo (data URL) and every name a perfume was looked up with, for the similar-perfumes showcase
+    await sql`ALTER TABLE perfumes ADD COLUMN IF NOT EXISTS image text NOT NULL DEFAULT ''`;
+    await sql`CREATE TABLE IF NOT EXISTS perfume_alias (alias text PRIMARY KEY, perfume text NOT NULL REFERENCES perfumes(slug) ON DELETE CASCADE)`;
     // The user's own collection (what lives in the phone's IndexedDB), one row per perfume.
     // "updated" is the client's millisecond clock: the newest write wins; deletions are kept as tombstones.
     await sql`CREATE TABLE IF NOT EXISTS collection (
@@ -38,7 +41,7 @@ export async function db() {
 
 export const noteSlug = (n) => slug(n?.en || n?.es || n);
 
-export async function savePerfume(p) {
+export async function savePerfume(p, extra = {}) {
   try {
     const s = await db();
     if (!s) return;
@@ -47,6 +50,10 @@ export async function savePerfume(p) {
       VALUES (${key}, ${p.name}, ${p.brand}, ${JSON.stringify(p)}, ${JSON.stringify(p.accords || [])}, now())
       ON CONFLICT (slug) DO UPDATE SET name = EXCLUDED.name, brand = EXCLUDED.brand,
         data = EXCLUDED.data, accords = EXCLUDED.accords, updated_at = now()`;
+    if (extra.image && extra.image.length < 400_000) await s`UPDATE perfumes SET image = ${extra.image} WHERE slug = ${key}`;
+    for (const a of new Set([simKey(`${p.brand} ${p.name}`), simKey(extra.query)])) {
+      if (a.length >= 4) await s`INSERT INTO perfume_alias (alias, perfume) VALUES (${a}, ${key}) ON CONFLICT (alias) DO UPDATE SET perfume = EXCLUDED.perfume`;
+    }
     await s`DELETE FROM perfume_notes WHERE perfume = ${key}`;
     for (const layer of ["top", "heart", "base"]) {
       for (const n of p.pyramid?.[layer] || []) {
@@ -143,4 +150,13 @@ export async function importNotes(notes) {
         description = EXCLUDED.description, image = EXCLUDED.image, updated_at = now()`;
   }
   return notes.length;
+}
+
+// Similar-perfumes showcase: stored perfumes (with photo) for a list of loose names. No AI involved.
+export async function findSimilar(names) {
+  const s = await db();
+  if (!s) return null;
+  const keys = [...new Set(names.map(simKey).filter((k) => k.length >= 4))];
+  if (!keys.length) return [];
+  return await s`SELECT a.alias, p.data, p.image FROM perfume_alias a JOIN perfumes p ON p.slug = a.perfume WHERE a.alias = ANY(${keys})`;
 }
