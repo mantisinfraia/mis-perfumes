@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f6f1ea" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#100d0b" media="(prefers-color-scheme: dark)">
-<meta name="app-version" content="20261220205208">
+<meta name="app-version" content="20261222113105">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Perfumito">
@@ -441,6 +441,7 @@ textarea{min-height:90px;resize:vertical}
 .vcard .vbot img.blend{mix-blend-mode:multiply;filter:none;max-width:92%}
 .vcard .vbot .vnone{color:color-mix(in srgb,var(--t) 60%,#5a4632)!important;background:none!important;box-shadow:none!important;width:56%;aspect-ratio:3/4;border-radius:14px;display:grid;place-items:center;color:rgba(255,255,255,.55);background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.03));box-shadow:inset 0 0 0 .5px rgba(255,255,255,.2)}
 .vcard .vshelf{width:92%;height:10px;border-radius:50%;background:radial-gradient(ellipse at 50% 30%,rgba(255,255,255,.35),rgba(255,255,255,.05) 60%,transparent 72%);margin:-4px 0 8px}
+.vcard.busy .vbot::after{background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.75) 50%,transparent 70%);background-size:220% 100%;animation:sh 1.3s linear infinite}
 @keyframes vfloat{50%{transform:translateY(-5px)}}
 .vcard b{font-size:14.5px;font-weight:650;color:#fff;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.4em}
 .vcard .vbr{font-size:12px;color:rgba(255,255,255,.62);margin-top:2px}
@@ -464,7 +465,7 @@ textarea{min-height:90px;resize:vertical}
 .vs .vbars{display:grid;gap:4px}
 .vs .vbars span{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--label2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .vs .vbars span i{flex:none;height:8px;border-radius:4px;width:calc(var(--w)*1%);max-width:58%;background:var(--c);transform-origin:left;animation:barGrow .9s var(--spring) both}
-@media (prefers-reduced-motion:reduce){#detail .rv{opacity:1;transform:none;transition:none}.vcard .vbot img,.simhero img{animation:none}.vcard{transform:none}}
+@media (prefers-reduced-motion:reduce){#detail .rv{opacity:1;transform:none;transition:none}.vcard .vbot img,.simhero img,.vcard.busy .vbot::after{animation:none}.vcard{transform:none}}
 .prompt{min-height:38px;padding:0 14px;border-radius:99px;background:var(--card);box-shadow:var(--shadow);font-size:14.5px;font-weight:500;color:var(--label)}
 
 /* Perfumito bubble */
@@ -1383,27 +1384,50 @@ function simResolve(name){
   const d=SIMIDX[k];if(d)return{d,src:d.src,name:d.name,brand:d.brand,blend:true};
   const parts=name.split(' ');return{name:parts.length>2?parts.slice(1).join(' '):name,brand:parts.length>2?parts[0]:'',d:null};
 }
-// Names the shipped catalog doesn't know: first the database (no AI), then a background lookup that
-// stores the perfume and its photo in the database for good. At most 8 lookups a day, one at a time.
-const simAsked=new Set();let simQ=[],simBusy=false;
-async function simFill(names){
-  const want=names.filter(n=>!simResolve(n).d&&!simAsked.has(simKey(n)));if(!want.length||!cfg().pass)return;
-  want.forEach(n=>simAsked.add(simKey(n)));
-  let j;try{j=await api('/api/similar',{names:want})}catch(e){return}
-  let got=0;for(const [n,d] of Object.entries(j.found||{})){addSim(n,d);got++}
-  if(got)redrawVitrine();
-  if(j.available)for(const n of j.missing||[])if(!simQ.includes(n))simQ.push(n);
-  simWork();
+// Names the shipped catalog doesn't know: first the database (no AI), then background lookups, three at a
+// time, that store the perfume and its photo for good. At most SIM_DAY lookups a day. Everything found is
+// also kept on the phone (Cache Storage), so it shows at once on the next open.
+const SIM_DAY=20,SIM_PARALLEL=3,simAsked=new Set(),simWait=new Set();let simQ=[],simLive=0;
+const simNames=p=>[...new Set([p.inspiredBy,...(p.similar||[])].filter(Boolean).flatMap(s=>s.replace(/\([^)]*\)/g,'').split('/').map(x=>x.trim())).filter(Boolean))].slice(0,8);
+const simDone=n=>{simWait.delete(simKey(n));redrawVitrine()};
+// ai=false only asks the database: used on open to warm up every detail at no cost
+async function simFill(names,ai=true){
+  if(!cfg().pass)return;
+  // names already queued by an earlier perfume go first when their detail is the one on screen
+  if(ai)simQ=[...simQ.filter(n=>names.includes(n)),...simQ.filter(n=>!names.includes(n))];
+  const seen=new Set(),want=names.filter(n=>{const k=simKey(n);if(seen.has(k)||simAsked.has(k)||simResolve(n).d)return false;seen.add(k);return true});
+  if(!want.length)return;
+  if(ai){want.forEach(n=>{simAsked.add(simKey(n));simWait.add(simKey(n))});redrawVitrine()}
+  for(let i=0;i<want.length;i+=12){
+    const part=want.slice(i,i+12);let j;
+    try{j=await api('/api/similar',{names:part})}catch(e){if(ai)part.forEach(n=>{simAsked.delete(simKey(n));simDone(n)});continue}
+    for(const [n,d] of Object.entries(j.found||{})){addSim(n,d);simDone(n)}
+    if(ai)for(const n of j.missing||[]){if(j.available)simQ.push(n);else simDone(n)}
+  }
+  if(ai)simWork();
 }
-function addSim(q,d){const e={...d,src:d.image||d.src||'',tint:d.tint||'#b98a5e'};delete e.image;SIMIDX[simKey(q)]=e;SIMIDX[simKey(e.brand+' '+e.name)]=e}
-function redrawVitrine(){const vt=$('detail')?.querySelector('[data-vtrack]');const p=byId(detailId);if(!vt||!p||$('pDetail').hidden)return;const x=vt.scrollLeft;vt.closest('.box').outerHTML=vitrineHtml(p).replace('class="box rv"','class="box rv in"');initDetailFx();const nv=$('detail').querySelector('[data-vtrack]');if(nv)nv.scrollLeft=x}
-async function simWork(){
-  if(simBusy||!simQ.length)return;
-  const day=new Date().toDateString(),used=JSON.parse(localStorage.getItem('mp-simday')||'{}');if(used.d!==day){used.d=day;used.n=0}
-  if(used.n>=8)return;
-  simBusy=true;const n=simQ.shift();used.n++;localStorage.setItem('mp-simday',JSON.stringify(used));
-  try{const d=await lookup(n);if(d?.name){addSim(n,d);redrawVitrine()}}catch(e){}
-  simBusy=false;setTimeout(simWork,800);
+function indexSim(q,e){SIMIDX[simKey(q)]=e;SIMIDX[simKey(e.brand+' '+e.name)]=e}
+function addSim(q,d){
+  const e={...d,src:d.image||d.src||'',tint:d.tint||'#b98a5e'};delete e.image;indexSim(q,e);
+  if('caches' in window)caches.open('mp-sim').then(c=>c.put('sim/'+encodeURIComponent(simKey(q)),new Response(JSON.stringify({q,e})))).catch(()=>{});
+}
+async function loadSimCache(){
+  try{const c=await caches.open('mp-sim');for(const {q,e} of await Promise.all((await c.matchAll()).map(r=>r.json())))if(!SIMIDX[simKey(q)])indexSim(q,e);redrawVitrine()}catch(e){}
+}
+// only the cards whose state changed are replaced, so the carousel neither jumps nor restarts its animations
+function redrawVitrine(){
+  const vt=$('detail')?.querySelector('[data-vtrack]'),p=byId(detailId);if(!vt||!p||$('pDetail').hidden)return;
+  let changed=false;simNames(p).forEach((s,i)=>{const el=vt.children[i];if(el&&el.dataset.st!==simState(s)){el.outerHTML=simCard(p,s,i);changed=true}});
+  if(changed)vt.dispatchEvent(new Event('scroll'));
+}
+function simWork(){
+  while(simLive<SIM_PARALLEL&&simQ.length){
+    const day=new Date().toDateString(),used=JSON.parse(localStorage.getItem('mp-simday')||'{}');if(used.d!==day){used.d=day;used.n=0}
+    if(used.n>=SIM_DAY){const left=simQ;simQ=[];left.forEach(n=>{simAsked.delete(simKey(n));simDone(n)});return}
+    const n=simQ.shift();if(simResolve(n).d){simDone(n);continue}
+    used.n++;localStorage.setItem('mp-simday',JSON.stringify(used));simLive++;
+    lookup(n).then(d=>{if(d?.name)addSim(n,d)}).catch(()=>simAsked.delete(simKey(n))).finally(()=>{simLive--;simDone(n);simWork()});
+  }
 }
 const matchPct=(a,b)=>a?.accords?.length&&b?.accords?.length?Math.round(cosine(vec(a),vec(b))*100):null;
 const TIPK=[[/spray|atomiz|pulveriz|disparo|dosis|aplicaci/i,'Dosis','g-drop','#d9822b'],[/piel|cuello|mu[ñn]eca|pecho|ropa|nuca|detr[aá]s|hidrat|crema/i,'Dónde','g-flower','#e8457a'],[/invierno|verano|oto[ñn]o|primavera|fr[ií]o|calor|noche|d[ií]a|clima|oficina|cita|salida|evento/i,'Cuándo','g-cloud','#4f9fd9'],[/capa|layer|combin|mezcl/i,'Combiná','g-glass','#a690e6'],[/macer|repos|lote|batch|paciencia|semana/i,'Paciencia','g-molecule','#5fb387'],[/evit|no |cuidado|ojo|exager|satur/i,'Ojo','g-wave','#c2410c']];
@@ -1488,13 +1512,15 @@ function drawDetail(){
     ${/^https:\/\/([a-z0-9-]+\.)*fragrantica\.com\//i.test(p.url||'')?`<a class="ext" href="${esc(p.url)}" target="_blank" rel="noopener">Ver en Fragrantica ${icon('i-ext',16)}</a>`:''}`;
   $('dNav').classList.remove('solid');
   initPyramid();initDetailFx();
+  setTimeout(()=>simFill(simNames(p)),150);
+}
+const simState=s=>{const r=simResolve(s);return r.own?'own':r.d?'ok':simWait.has(simKey(s))?'busy':'none'};
+function simCard(p,s,i){
+  const r=simResolve(s),m=matchPct(p,r.d),busy=simState(s)==='busy',insp=p.inspiredBy&&s===p.inspiredBy.replace(/\([^)]*\)/g,'').split('/')[0].trim(),tint=r.d?.tint||'#b98a5e';
+  return`<button class="vcard press${busy?' busy':''}" type="button" data-st="${simState(s)}" style="--t:${esc(tint)};--i:${i}" ${r.own?`data-open="${esc(r.own.id)}"`:`data-sim="${esc(s)}"`}><span class="vlight"></span>${m!=null?`<span class="vm">${m}%</span>`:''}${insp?'<span class="vtag">Inspiración</span>':''}<span class="vbot">${r.src?`<img src="${esc(r.src)}" alt="" loading="lazy" draggable="false" class="${r.blend?'blend':''}">`:`<span class="vnone">${icon('i-bottle',30)}</span>`}</span><span class="vshelf"></span><b>${esc(r.name)}</b><span class="vbr">${busy?'Buscando…':esc(r.brand||'')}</span>${r.d?.accords?.length?`<span class="vdots">${r.d.accords.slice(0,4).map(([k])=>`<i style="--c:${esc(accCol(k))}"></i>`).join('')}</span>`:''}${r.own?`<span class="vown">${r.own.got?'La tenés':'Deseado'}</span>`:''}</button>`;
 }
 function vitrineHtml(p){
-  const names=[...new Set([p.inspiredBy,...(p.similar||[])].filter(Boolean).flatMap(s=>s.replace(/\([^)]*\)/g,'').split('/').map(x=>x.trim())).filter(Boolean))].slice(0,8);
-  const cards=names.map((s,i)=>{const r=simResolve(s),m=matchPct(p,r.d),insp=p.inspiredBy&&s===p.inspiredBy.replace(/\([^)]*\)/g,'').split('/')[0].trim();
-    const tint=r.d?.tint||'#b98a5e';
-    return`<button class="vcard press" type="button" style="--t:${esc(tint)};--i:${i}" ${r.own?`data-open="${esc(r.own.id)}"`:`data-sim="${esc(s)}"`}><span class="vlight"></span>${m!=null?`<span class="vm">${m}%</span>`:''}${insp?'<span class="vtag">Inspiración</span>':''}<span class="vbot">${r.src?`<img src="${esc(r.src)}" alt="" loading="lazy" draggable="false" class="${r.blend?'blend':''}">`:`<span class="vnone">${icon('i-bottle',30)}</span>`}</span><span class="vshelf"></span><b>${esc(r.name)}</b><span class="vbr">${esc(r.brand||'')}</span>${r.d?.accords?.length?`<span class="vdots">${r.d.accords.slice(0,4).map(([k])=>`<i style="--c:${esc(accCol(k))}"></i>`).join('')}</span>`:''}${r.own?`<span class="vown">${r.own.got?'La tenés':'Deseado'}</span>`:''}</button>`}).join('');
-  setTimeout(()=>simFill(names),600);
+  const cards=simNames(p).map((s,i)=>simCard(p,s,i)).join('');
   return`<div class="box rv" style="padding-bottom:6px"><h3>Parecidos <span class="more">% = cuánto se parecen sus acordes</span></h3><div class="vitrine"><div class="vtrack" data-vtrack>${cards}</div></div></div>`;
 }
 // scroll-linked polish of the detail: sections reveal, the showcase turns like a carousel, tip dots follow
@@ -1529,7 +1555,7 @@ function openSim(name){
 async function simAdd(btn){
   const r=simResolve(simOpen),d=r.d;if(!d)return;btn.disabled=true;
   const p=await fromLookup({...d,image:d.src},{...newBase(false),name:d.name,brand:d.brand});
-  p.aiAt=Date.now();await save(p);PF.react('yay');burst(btn);closeSheet($('dDrill'));toast(`${p.name} sumado a deseados`,async()=>{await remove(p.id)});
+  p.aiAt=Date.now();await save(p);simFill(simNames(p));PF.react('yay');burst(btn);closeSheet($('dDrill'));toast(`${p.name} sumado a deseados`,async()=>{await remove(p.id)});
   if(!$('pDetail').hidden)drawDetail();
 }
 
@@ -1594,7 +1620,7 @@ document.addEventListener('click',e=>{
   else if(d.note){closeSheet($('dDrill'));openNote(d.note,d.es,d.en)}
   else if(d.tier)tierJump(t.closest('.pyr'),d.tier);
   else if(d.ask){closeSheet($('dDrill'));openChat(d.ask,d.ctx)}
-  else if(d.addq)chatAdd(+d.msg,+d.blk,t);
+  else if('addq' in d)chatAddTap(+d.msg,+d.blk);
   else if(d.goto){closeSheet($('dChat'));openDetail(d.goto)}
   else if(t.id==='cmpAdd')openPick();
 });
@@ -1642,7 +1668,9 @@ async function api(path,body){
   if(!r.ok){if(j.error==='passcode')localStorage.removeItem('mp-pass');throw new Error(ERRORS[j.error]||'El servidor falló. Probá de nuevo en un rato.')}
   return j;
 }
-const lookup=q=>api('/api/lookup',{query:q});
+// fresh=true reads the web again; otherwise a perfume already stored answers at once
+const lookup=(q,fresh)=>api('/api/lookup',fresh?{query:q,fresh:true}:{query:q});
+const findPerfume=async q=>{const d=SIMIDX[simKey(q)];return d?{...d,image:d.src}:lookup(q)};
 const FIELDS=['gender','concentration','lonVotes','silVotes','hours','projHours','occasions','synthesis','likes','dislikes','tips','similar'];
 async function fromLookup(d,base){
   const p={...base,name:d.name||base.name,brand:d.brand||base.brand||'',kind:d.kind||base.kind||'arabe',year:d.year||base.year||null,
@@ -1660,7 +1688,7 @@ async function refresh(id,btn){
   const p=byId(id);if(!p)return;
   if(!await ensurePass())return;
   const label=btn.querySelector('.grow')||btn;const old=label.textContent;btn.disabled=true;label.textContent='Buscando… hasta un minuto';
-  try{const d=await lookup([p.brand,p.name].filter(Boolean).join(' '));await save(await fromLookup(d,p));drawDetail();toast('Datos actualizados')}
+  try{const d=await lookup([p.brand,p.name].filter(Boolean).join(' '),true);await save(await fromLookup(d,p));drawDetail();toast('Datos actualizados')}
   catch(e){btn.disabled=false;label.textContent=old;toast(e.message)}
 }
 
@@ -1683,7 +1711,7 @@ $('addForm').addEventListener('submit',async e=>{
   const msgs=['Buscando en Fragrantica…','Contando los votos de duración y proyección…','Leyendo lo que dice la gente…','Armando la pirámide de notas…','Bajando la foto del frasco…'];let mi=0;
   $('aWaitMsg').textContent=msgs[0];const ti=setInterval(()=>{mi=Math.min(msgs.length-1,mi+1);$('aWaitMsg').textContent=msgs[mi]},8000);
   try{
-    const d=await lookup(q);found=await fromLookup(d,{...newBase(dest==='got'),name:q});
+    const d=await findPerfume(q);found=await fromLookup(d,{...newBase(dest==='got'),name:q});
     const dup=findDup(found);
     $('addWait').hidden=true;$('addResult').hidden=false;
     $('addResult').innerHTML=`<div class="hero">${photo(found)}<h1 style="font-size:24px">${esc(found.name)}</h1><div class="sub">${subOf(found)}${found.year?` · ${esc(found.year)}`:''}</div>${found.summary?`<p class="summary">${esc(found.summary)}</p>`:''}</div>
@@ -1691,7 +1719,7 @@ $('addForm').addEventListener('submit',async e=>{
       ${found.confidence==='baja'?'<p class="note-s">Datos con poca certeza: revisalos antes de guardar.</p>':''}
       ${dup?`<p class="err">Ya tenés «${esc(dup.name)}» en ${dup.got?'tu colección':'deseados'}.</p>`:''}
       <div style="display:grid;gap:10px;margin-top:14px"><button class="btn main wide" type="button" id="aSave">Guardar en ${dest==='got'?'Colección':'Deseados'}</button><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><button class="btn" type="button" id="aEditFirst">Editar antes</button><button class="btn" type="button" id="aAgain">Buscar otro</button></div></div>`;
-    $('aSave').onclick=async()=>{const p=found;await save(p);closeSheet($('dAdd'));tab=p.got?'got':'wish';view='list';query='';$('q').value='';render();toast(`${p.name} agregado`,()=>remove(p.id))};
+    $('aSave').onclick=async()=>{const p=found;await save(p);simFill(simNames(p));closeSheet($('dAdd'));tab=p.got?'got':'wish';view='list';query='';$('q').value='';render();toast(`${p.name} agregado`,()=>remove(p.id))};
     $('aEditFirst').onclick=()=>{closeSheet($('dAdd'));setTimeout(()=>openEdit(null,found),320)};
     $('aAgain').onclick=()=>openAdd();
   }catch(err){
@@ -1712,7 +1740,7 @@ async function refreshMany(auto){
   const pill=$('upill'),txt=$('upillTxt');pill.hidden=false;PF.mount(pill);
   for(const [i,p] of todo.entries()){
     txt.textContent=`Perfumito está actualizando ${i+1} de ${todo.length}: ${p.name}`;
-    try{const d=await lookup([p.brand,p.name].filter(Boolean).join(' '));const cur=byId(p.id);if(cur){await save(await fromLookup(d,cur));ok++;if(detailId===p.id&&!$('pDetail').hidden)drawDetail()}}
+    try{const d=await lookup([p.brand,p.name].filter(Boolean).join(' '),true);const cur=byId(p.id);if(cur){await save(await fromLookup(d,cur));ok++;if(detailId===p.id&&!$('pDetail').hidden)drawDetail()}}
     catch(e){const cur=byId(p.id);if(cur){cur.aiTry=Date.now();await put(cur)}if(/clave/i.test(e.message))break}
   }
   refreshing=false;pill.hidden=true;PF.set('idle');PF.react(ok?'yay':'sad');
@@ -1812,6 +1840,8 @@ const PF=(()=>{
 // The conversation lives only while the app is open: a new visit starts a fresh chat, so the context
 // sent to the model (and its cost) never grows across days.
 let chat=[];try{localStorage.removeItem('mp-chat');chat=JSON.parse(sessionStorage.getItem('mp-chat')||'[]')}catch(e){}
+// a lookup cut short by closing the app can be retried instead of spinning forever
+chat.forEach(m=>(m.blocks||[]).forEach(b=>{if(b.type==='add'&&!b.status){b.status='error';b.error='Quedó a medias'}}));
 let chatBusy=false,chatCtx=null;
 const saveChat=()=>{chat=chat.slice(-30);try{sessionStorage.setItem('mp-chat',JSON.stringify(chat))}catch(e){}};
 function mdLite(t){
@@ -1918,7 +1948,8 @@ chatIn.addEventListener('input',()=>{chatIn.style.height='auto';chatIn.style.hei
 chatIn.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&matchMedia('(hover:hover)').matches){e.preventDefault();$('chatForm').requestSubmit()}});
 $('chatForm').addEventListener('submit',e=>{e.preventDefault();const t=chatIn.value.trim();if(!t||chatBusy)return;if(voiceOn)unlockSpeech();stopListening();chatIn.value='';chatIn.style.height='auto';$('chatSend').disabled=true;sendChat(t)});
 const compact=()=>items.map(p=>({name:p.name,brand:p.brand,list:p.got?'own':'wish',accords:p.accords,lon:p.lon,sil:p.sil,hours:p.hours,notes:allNotes(p).map(n=>n.es),seasons:p.seasons}));
-function historyText(m){if(m.role==='user')return m.text;return(m.blocks||[]).map(b=>b.type==='text'?b.text:b.type==='chart'?`[Mostré el gráfico «${b.title}»]`:b.type==='perfumes'?`[Mostré: ${b.items.map(i=>i.brand+' '+i.name).join(', ')}]`:b.type==='add'?`[Agregué ${b.query} a ${b.list==='own'?'la colección':'deseados'}: ${b.status||'en curso'}]`:'').join('\n')}
+const ADD_LOG={done:'Agregado',dup:'Ya lo tenía',ask:'Propuesto, todavía sin agregar',error:'No se agregó'};
+function historyText(m){if(m.role==='user')return m.text;return(m.blocks||[]).map(b=>b.type==='text'?b.text:b.type==='chart'?`[Mostré el gráfico «${b.title}»]`:b.type==='perfumes'?`[Mostré: ${b.items.map(i=>i.brand+' '+i.name).join(', ')}]`:b.type==='add'?`[${ADD_LOG[b.status]||'Buscando para agregar'}: ${b.query} (${b.list==='own'?'colección':'deseados'})]`:'').join('\n')}
 async function sendChat(text){
   if(chatBusy)return;
   if(!await ensurePass())return;
@@ -1932,19 +1963,33 @@ async function sendChat(text){
   chatBusy=false;saveChat();drawChat();
   // spoken turns are answered out loud; typed turns too when the speaker is on
   {const said=botText(chat[chat.length-1]);if(said&&(voiceOn||voiceTurn))setTimeout(()=>speak(said,chat.length-1,true),voiceTurn?400:0);voiceTurn=false}
-  // Add automatically only when the user's own message asks for it (max 2); otherwise ask to confirm,
+  // Add automatically only when the user asked for it (max 2); otherwise ask to confirm,
   // so text read on the web can never add perfumes on its own.
-  const mi=chat.length-1,wants=/agreg|añad|sum[aá]|carg|guard|alta|pon[eé]|anot/i.test(text);let auto=0;
+  const mi=chat.length-1,wants=asksToAdd(mi-1);let auto=0;
   (chat[mi].blocks||[]).forEach((b,bi)=>{if(b.type!=='add'||b.status)return;if(wants&&auto<2){auto++;chatAdd(mi,bi)}else b.status='ask'});saveChat();drawChat();
 }
+const plain=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const ADD_RE=/\b(agreg|anad|sum[aeo]|carg[au]|guard[ae]|anot[ae]|met[ae]|pon(e|elo|ela|eme|emelo|emela|er|erlo|erla)\b|(dar?|dale) de alta)/,YES_RE=/^(si|dale|ok|okay|bueno|claro|obvio|de una|perfecto|listo|a (mis )?deseados|a (mi |la )?coleccion|(en|a) (el|la) )\b/;
+// The message asks to add, or it answers the question Perfumito made about it ("¿Cuál?", "¿Lo sumo a deseados?")
+function asksToAdd(ui){
+  const t=plain(chat[ui]?.text);if(ADD_RE.test(t))return true;
+  const bot=chat[ui-1],asked=bot?.role==='assistant'&&!(bot.blocks||[]).some(b=>b.type==='add')&&/\?/.test(botText(bot));
+  return !!asked&&!/\?|^no\b/.test(t)&&(YES_RE.test(t)&&ADD_RE.test(plain(botText(bot)))||ADD_RE.test(plain(chat[ui-2]?.text)));
+}
+async function chatAddTap(mi,bi){if(await ensurePass())chatAdd(mi,bi)}
 async function chatAdd(mi,bi){
-  const b=chat[mi]?.blocks?.[bi];if(!b)return;b.status='';b.error='';drawChat();
+  const b=chat[mi]?.blocks?.[bi];if(!b||b.busy)return;b.busy=true;b.status='';b.error='';drawChat();
+  const own=items.find(x=>simKey(x.brand+' '+x.name)===simKey(b.query));
   try{
-    const d=await lookup(b.query);const p=await fromLookup(d,{...newBase(b.list==='own'),name:b.query});
-    const dup=findDup(p);b.name=p.name;
-    if(dup){b.status='dup';b.id=dup.id}else{await save(p);b.status='done';b.id=p.id;PF.react('yay');toast(`${p.name} agregado a ${b.list==='own'?'tu colección':'deseados'}`,async()=>{await remove(p.id);b.status='error';b.error='Lo quitaste';saveChat();drawChat()})}
+    if(own){b.status='dup';b.id=own.id;b.name=own.name}
+    else{
+      const d=await findPerfume(b.query);const p=await fromLookup(d,{...newBase(b.list==='own'),name:b.query});
+      const dup=findDup(p);b.name=p.name;
+      if(dup){b.status='dup';b.id=dup.id}
+      else{await save(p);b.status='done';b.id=p.id;simFill(simNames(p));PF.react('yay');toast(`${p.name} agregado a ${b.list==='own'?'tu colección':'deseados'}`,async()=>{await remove(p.id);b.status='error';b.error='Lo quitaste';saveChat();drawChat()})}
+    }
   }catch(e){b.status='error';b.error=e.message}
-  saveChat();if($('dChat').open)drawChat();
+  delete b.busy;saveChat();if($('dChat').open)drawChat();
 }
 
 /* photo processing: white background removal, crop and tint */
@@ -2015,7 +2060,8 @@ async function applyData(all){
   try{localStorage.setItem('mis-perfumes-seeded',JSON.stringify(SEED.map(p=>p.id)))}catch(e){}
   await Promise.all([applyData(all),loadNoteLib(),loadSimLib()]);
   items=all;render();setTimeout(()=>$('splash')?.remove(),1300);
-  setTimeout(async()=>{await pullCloud();refreshMany(true)},1500);
+  loadSimCache();
+  setTimeout(async()=>{await pullCloud();simFill(items.flatMap(simNames),false);refreshMany(true)},1500);
   if(!idb)toast('Este navegador no deja guardar: los cambios se pierden al cerrar.');
 })();
 }

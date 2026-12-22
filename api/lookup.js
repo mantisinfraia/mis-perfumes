@@ -1,9 +1,10 @@
 // POST /api/lookup — looks a perfume up on the web (Fragrantica first) with Claude
 // and returns the data the app needs. The Claude key and the passcode live only
 // in Vercel environment variables: ANTHROPIC_API_KEY and LOOKUP_PASSCODE.
+// Body: { query, fresh? }.
 import Anthropic from "@anthropic-ai/sdk";
 import { guard, sendError, fragranticaUrl } from "./_lib/http.js";
-import { savePerfume } from "./_lib/db.js";
+import { savePerfume, findSimilar } from "./_lib/db.js";
 import { KNOWLEDGE } from "./_lib/knowledge.js";
 
 // Perfume data from Fragrantica: reading search results into a strict schema, Sonnet 5.5 does it as well as Opus for half.
@@ -172,6 +173,11 @@ export default async function handler(req, res) {
   if (query.length < 3) return res.status(400).json({ error: "query" });
 
   try {
+    // A perfume stored by an earlier lookup answers at once, without AI; { fresh: true } reads the web again.
+    if (req.body?.fresh !== true) {
+      const [hit] = (await findSimilar([query]).catch(() => null)) || [];
+      if (hit) return res.status(200).json({ ...hit.data, image: hit.image || null });
+    }
     const d = await lookup(query);
     if (!d.found) return res.status(404).json({ error: "not_found" });
     const url = fragranticaUrl(d.fragrantica_url);

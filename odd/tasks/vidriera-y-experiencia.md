@@ -19,8 +19,13 @@ Objective: interactive "Para vos" stats, chat fixes and cheaper models (done), t
 - S14 «queiro que tanto mis deseados como mi coleccion tengan una vista "vitrina" ademas de la vista lsita y q se pudeas switchear entre ellas, en la vista vitrina se debe lucir muchisimo mas cada perfume indicvidualemnte  como iluminado por un reflector algo asi mas istrionico y cuidadno los detalles, con animacion entre las trasnsiciones de cada uno sumamente delicadas y suaves . tiene q sre una experiencia total UX UI»
 - S15 «a perfumito integralo  a la derechadel navbar para poptimizar espacio y eso permitira que en la vista vidriera el carrousel donde se ven todos los perfume s este mas bajo y evitara la superposiicion de texto entre el contedor "5/9" y el texto relativo al perfume , ademas estaria bueno que los fondos de los perfumes sean invisibles quedando el perfume solo, seria mas imapctante»
 - S16 «cambiemosle elnombre a la app pro que "Mis perfumes" confunde con el apartado de mi coleccion» → interview: «Perfumito»
+- S17 «le hablo al agente para uqe me agregue un perfume a desaeados , me musesra un boton que dice agragrr e el chat,pero dicho otn no ahace nada» + «quiero que qeude pulida esa funcionaliadd»
+- S18 «los perfumes erlacionados taran muchisismos en cargar, auilizemso eso»
 
 ## Tasks
+- [x] T18 S17 inline: the handler tested `d.addq`, an empty attribute ('' is falsy), so Agregar and Reintentar did nothing; now `'addq' in d`. Add intent understands accents and answers to Perfumito's question, and no longer fires on "falta"; owned or known perfumes skip the lookup; interrupted adds can be retried. RED/GREEN in a browser with a stubbed API.
+- [x] T19 S18 inline: missing similar perfumes looked up 3 at a time (was 1), started when a perfume is added, warmed from the database on open, kept on the phone (Cache Storage), shimmer on the pending card, only changed cards redrawn; /api/lookup answers stored perfumes without AI unless `fresh`. Daily cap 8 -> 20 (user's choice).
+- [ ] T20 S17, S18: publish the app and deploy the API.
 - [x] T1 S1 inline: tappable stat tiles, radar labels, family bars, season donut, repeated-notes cloud, longest-lasting bars; drill-down sheet with filter, strength bars, links to detail, note and Perfumito.
 - [x] T2 S2 inline: toast and status pill use width:max-content (a fixed box at left:50% only had half the screen).
 - [x] T3 S3 inline: no automatic re-listen, 12 s mic safety stop, stop on hide/close; speech split by sentence, iOS unlock on tap, per-reply "Escuchar" button; speaker toggle reads every reply.
@@ -46,3 +51,4 @@ Objective: interactive "Para vos" stats, chat fixes and cheaper models (done), t
 - L4 Toast root cause: position:fixed with left:50% and no width shrinks to half the viewport; fixed with width:max-content.
 - L5 Similar catalog: 72 unique names (variants merged, compound "A / B" split, own perfumes excluded) looked up once through /api/lookup; published v20261220192027 with showcase UI, DB endpoint deployed dpl_D9DzLZVmbx4SMfX6r8MtQbSwJUYw.
 - L6 Catalog built: 72 perfumes, 69 with photo (img/sim, 1.8 MB), data/similar.json 194 KB; backfilled into Postgres with photos and aliases (saved 72); /api/similar resolves "Creed Aventus" and "By Kilian Angels Share". Published v20261220192644, API dpl_J2FNjyJjNostCySFxDtFDHBSemnX.
+- L7 (22/12/2026) User requests S17 and S18 verbatim above. Stubbed browser run: before, Agregar and Reintentar added nothing and lookups ran one by one; after, all checks pass. Interview: publish everything; daily cap of 20.
