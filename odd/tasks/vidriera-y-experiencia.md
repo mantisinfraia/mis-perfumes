@@ -25,7 +25,7 @@ Objective: interactive "Para vos" stats, chat fixes and cheaper models (done), t
 ## Tasks
 - [x] T18 S17 inline: the handler tested `d.addq`, an empty attribute ('' is falsy), so Agregar and Reintentar did nothing; now `'addq' in d`. Add intent understands accents and answers to Perfumito's question, and no longer fires on "falta"; owned or known perfumes skip the lookup; interrupted adds can be retried. RED/GREEN in a browser with a stubbed API.
 - [x] T19 S18 inline: missing similar perfumes looked up 3 at a time (was 1), started when a perfume is added, warmed from the database on open, kept on the phone (Cache Storage), shimmer on the pending card, only changed cards redrawn; /api/lookup answers stored perfumes without AI unless `fresh`. Daily cap 8 -> 20 (user's choice).
-- [ ] T20 S17, S18: publish the app and deploy the API.
+- [x] T20 S17, S18: app published (v20261222113105, commit 15963ef) and API deployed (dpl_2fT1NAv1X5xzMxsbDWt8g9ZqjbGV, READY). Pushes to main now deploy the API automatically. Not checked: a real lookup with the passcode.
 - [x] T1 S1 inline: tappable stat tiles, radar labels, family bars, season donut, repeated-notes cloud, longest-lasting bars; drill-down sheet with filter, strength bars, links to detail, note and Perfumito.
 - [x] T2 S2 inline: toast and status pill use width:max-content (a fixed box at left:50% only had half the screen).
 - [x] T3 S3 inline: no automatic re-listen, 12 s mic safety stop, stop on hide/close; speech split by sentence, iOS unlock on tap, per-reply "Escuchar" button; speaker toggle reads every reply.
