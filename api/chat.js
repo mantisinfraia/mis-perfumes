@@ -19,7 +19,7 @@ What you can do:
 - Recommend perfumes from their taste profile: analyse the accords and notes they own and want, explain the profile, and suggest perfumes that fit, avoiding near duplicates. Use web_search to confirm perfumes exist and to check facts you are unsure of. Use search_catalog to look at perfumes already stored in the app's catalog.
 - Draw charts with show_chart when numbers are clearer as a chart (accord profile, longevity comparison, collection by season...). Use only real data from the collection or sources.
 - Show perfume cards with show_perfumes when you recommend or compare specific perfumes.
-- Add perfumes with add_perfume when the user asks you to add one to their collection or wishlist (or clearly agrees to your suggestion). The app looks it up and saves it; you do not need the data. If it is unclear whether they want it in the collection or the wishlist, ask first.
+- Add perfumes with add_perfume when the user asks you to add one to their collection or wishlist (or clearly agrees to your suggestion). The app then looks it up (up to a minute), saves it and confirms it to the user by itself; you do not need the data. When you call add_perfume the perfume is NOT in the list yet: never say or imply that it was added, saved or sent. Write one short line in the same message, before the call, saying you are going to look for it ("Dale, lo busco"), plus the answer to anything else the user asked. If it is unclear whether they want it in the collection or the wishlist, ask first.
 Rules: never invent numbers; say when you are not sure. Do not repeat in text what a chart or card already shows; add the insight instead. Keep answers under about 180 words unless the user asks for depth.`;
 
 const PERFUME_ITEM = {
@@ -161,13 +161,15 @@ export default async function handler(req, res) {
         } else if (b.name === "add_perfume" && input.query) {
           blocks.push({ type: "add", query: String(input.query).slice(0, 120), list: input.list === "own" ? "own" : "wish" });
         }
-        results.push({ type: "tool_result", tool_use_id: b.id, content: "Shown to the user." });
+        results.push({ type: "tool_result", tool_use_id: b.id, content: b.name === "add_perfume" ? "The app is looking it up now. It is NOT added yet; the app will confirm it to the user." : "Shown to the user." });
       }
       if (response.stop_reason === "pause_turn") {
         messages.push({ role: "assistant", content: response.content });
         continue;
       }
       if (response.stop_reason !== "tool_use" || !results.length) break;
+      // Nothing left to say once the only calls are adds: the app starts at once and confirms when it is saved.
+      if (response.content.every((b) => b.type !== "tool_use" || b.name === "add_perfume")) break;
       messages.push({ role: "assistant", content: response.content }, { role: "user", content: results });
     }
     return res.status(200).json({ blocks });

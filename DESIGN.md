@@ -49,7 +49,7 @@ Accord colours (ACC map) are data colours: only in accord bars, dots and chips.
 - Showcase ("Parecidos"): a dark glass shelf carousel; each card has a spotlight in the perfume's colour, the floating bottle, accord dots and a match % (accord cosine). Cards turn and shrink away from the centre as you swipe. Tapping one opens a quick-compare sheet (duration and projection side by side, shared and different accords, add to wishlist, ask Perfumito). Data comes from `data/similar.json` + `img/sim/`, then the database (`/api/similar`), then a background lookup that stores it for good.
 - Tips: swipeable cards, each with an orb icon and a topic (Dosis, Dónde, Cuándo, Combiná, Paciencia, Ojo) detected from the text, plus page dots. "Lo que dice la gente": a mood bar (likes vs. criticisms) and quote cards that stagger in.
 - Detail sections below the fold rise into place as they scroll in. No scrollbars anywhere (phone app).
-- Perfumito chat: user bubbles in tint, Perfumito text cards, chart cards, perfume cards with "+ Deseados"/"Ver", add cards with live status.
+- Perfumito chat: user bubbles in tint, Perfumito text cards, chart cards, perfume cards with "+ Deseados"/"Ver", add cards. An add card never announces what has not happened: a small bottle fills with amber liquid while the stage text advances, it turns into the real photo only once the perfume is saved, and then Perfumito confirms it in a reply.
 
 ## Motion
 

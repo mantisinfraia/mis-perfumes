@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f6f1ea" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#100d0b" media="(prefers-color-scheme: dark)">
-<meta name="app-version" content="20261222113105">
+<meta name="app-version" content="20261222123620">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Perfumito">
@@ -515,6 +515,33 @@ body.pushed .bubble{bottom:calc(var(--bot) + 18px)}
 .typing i{width:7px;height:7px;border-radius:50%;background:var(--label3);animation:dot 1.2s infinite}
 .typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
 @keyframes dot{30%{transform:translateY(-4px);background:var(--tint)}}
+/* add card: a bottle fills up while he searches, then becomes the real photo once it is saved */
+.msg.old,.msg.old .btext{animation:none}
+.addc{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:center;padding:14px}
+.addc .abot{width:64px;height:80px;border-radius:16px;display:grid;place-items:center;background:radial-gradient(90% 75% at 50% 20%,var(--card2),color-mix(in srgb,#e0952f 20%,var(--card2)))}
+.addc .abot svg{width:46px;height:58px;overflow:visible}
+.addc .ph{width:84px;height:106px;border-radius:18px}
+.addc b{display:block;font:600 18px/1.2 var(--serif);text-wrap:balance;overflow-wrap:anywhere}
+.addc .sub{display:block;font-size:13.5px;margin-top:3px}
+.addc .chips{justify-content:flex-start;margin-top:8px;gap:5px}
+.addc .chip{font-size:12px;padding:3px 8px}
+.addc .acts{grid-column:1/-1;display:flex;align-items:center;gap:8px;margin-top:10px}
+.addc .acts .badge{margin-right:auto}
+.addc .sbtn{min-height:40px;padding:0 15px}
+.addc .sbtn.quiet{background:none;color:var(--label2);padding:0 8px}
+.addc .stage{animation:stageIn .35s var(--spring)}
+.abot .lvl{animation:fillUp 58s cubic-bezier(.12,.62,.35,1) both;animation-delay:var(--d,0s)}
+.abot .wav{animation:wave 2.4s linear infinite}
+@keyframes fillUp{from{transform:translateY(38px)}to{transform:translateY(5px)}}
+@keyframes wave{to{transform:translateX(-24px)}}
+@keyframes stageIn{from{opacity:0;transform:translateY(5px)}}
+.addc.reveal .ph{animation:potIn .7s var(--spring) both}
+.addc.reveal .ph img{animation:develop .8s var(--ease) both}
+.addc.reveal .txt,.addc.reveal .acts{animation:stageIn .5s .12s var(--spring) both}
+@keyframes potIn{from{transform:scale(.76)}}
+@keyframes develop{from{opacity:0;filter:blur(8px) sepia(1)}}
+.btext.fresh{animation:msgIn .4s var(--spring) both}
+@media (prefers-reduced-motion:reduce){.abot .lvl{animation:none;transform:translateY(18px)}.abot .wav,.addc .stage,.addc.reveal *,.btext.fresh{animation:none}}
 .composer{flex:none;display:flex;align-items:flex-end;gap:8px;padding:8px 10px calc(var(--bot) + 8px);border-top:.5px solid var(--sep);background:var(--mat);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
 .composer textarea{min-height:40px;max-height:140px;border-radius:20px;padding:9px 14px;resize:none;font-size:16px;box-shadow:inset 0 0 0 .5px var(--sep)}
 .send{width:40px;height:40px;border-radius:50%;background:var(--tint);color:var(--on-tint);display:grid;place-items:center;flex:none;transition:transform .2s var(--spring),opacity .2s}
@@ -1598,7 +1625,7 @@ document.querySelectorAll('dialog').forEach(dl=>{
 
 /* actions */
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-tab],[data-view],[data-open],[data-open-close],[data-got],[data-edit],[data-del],[data-cmp],[data-uncmp],[data-up],[data-down],[data-refresh],[data-close],[data-add],[data-note],[data-ask],[data-addq],[data-goto],[data-tier],[data-drill],[data-sim],[data-simadd],#cmpAdd');if(!t)return;
+  const t=e.target.closest('[data-tab],[data-view],[data-open],[data-open-close],[data-got],[data-edit],[data-del],[data-cmp],[data-uncmp],[data-up],[data-down],[data-refresh],[data-close],[data-add],[data-note],[data-ask],[data-addq],[data-addundo],[data-addnow],[data-goto],[data-tier],[data-drill],[data-sim],[data-simadd],#cmpAdd');if(!t)return;
   const d=t.dataset;
   if(d.tab){tab=d.tab;sorting=false;animRows=true;render();scrollTo({top:0})}
   else if(d.view){if(view===d.view){scrollTo({top:0,behavior:'smooth'});return}view=d.view;sorting=false;animRows=true;render();scrollTo({top:0});navSolid()}
@@ -1621,6 +1648,8 @@ document.addEventListener('click',e=>{
   else if(d.tier)tierJump(t.closest('.pyr'),d.tier);
   else if(d.ask){closeSheet($('dDrill'));openChat(d.ask,d.ctx)}
   else if('addq' in d)chatAddTap(+d.msg,+d.blk);
+  else if('addundo' in d)addUndo(+d.msg,+d.blk);
+  else if(d.addnow)addNow(d.addnow);
   else if(d.goto){closeSheet($('dChat'));openDetail(d.goto)}
   else if(t.id==='cmpAdd')openPick();
 });
@@ -1841,32 +1870,64 @@ const PF=(()=>{
 // sent to the model (and its cost) never grows across days.
 let chat=[];try{localStorage.removeItem('mp-chat');chat=JSON.parse(sessionStorage.getItem('mp-chat')||'[]')}catch(e){}
 // a lookup cut short by closing the app can be retried instead of spinning forever
-chat.forEach(m=>(m.blocks||[]).forEach(b=>{if(b.type==='add'&&!b.status){b.status='error';b.error='Quedó a medias'}}));
-let chatBusy=false,chatCtx=null;
+chat.forEach(m=>(m.blocks||[]).forEach(b=>{if(b.type==='add'&&!b.status){b.status='error';b.error='Quedó a medias'}delete b.tell;delete b.busy}));
+let chatBusy=false,chatCtx=null,chatDrawn=0;
 const saveChat=()=>{chat=chat.slice(-30);try{sessionStorage.setItem('mp-chat',JSON.stringify(chat))}catch(e){}};
 function mdLite(t){
   const lines=esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').split(/\n/);let out='',inList=false;
   for(const l of lines){const m=/^\s*(?:[-•*]|\d+\.)\s+(.*)/.exec(l);if(m){if(!inList){out+='<ul>';inList=true}out+=`<li>${m[1]}</li>`}else{if(inList){out+='</ul>';inList=false}if(l.trim())out+=`<p>${l}</p>`}}
   return out+(inList?'</ul>':'');
 }
+// The add card tells the truth at every moment: searching, saved, already owned, removed or failed.
+const ADD_STAGES=[[0,'Buscándolo en Fragrantica…'],[9,'Leyendo lo que dice la gente…'],[20,'Armando la pirámide de notas…'],[32,'Viendo cuánto dura en la piel…'],[44,'Ya casi lo tengo…'],[70,'Está tardando más de lo normal, sigo buscando…']];
+const addStage=t0=>ADD_STAGES.filter(([s])=>(Date.now()-t0)/1000>=s).pop()?.[1]||ADD_STAGES[0][1];
+const addSeen=new WeakSet(),saySeen=new WeakSet();let addTick=0,chatAdding=0;
+const sayFresh=b=>{if(saySeen.has(b))return false;saySeen.add(b);return true};
+function fillBottle(k,t0){return`<span class="abot" aria-hidden="true"><svg viewBox="0 0 48 60" style="--d:${((t0-Date.now())/1000).toFixed(1)}s"><defs><clipPath id="abc${k}"><rect x="8" y="18" width="32" height="37" rx="8"/></clipPath></defs><rect x="17" y="2" width="14" height="10" rx="2.5" fill="#7a5a42"/><rect x="20" y="12" width="8" height="5" fill="#d9c3a4"/><rect x="8" y="18" width="32" height="37" rx="8" fill="#fff8ec"/><g clip-path="url(#abc${k})"><g class="lvl"><path class="wav" d="M0 18q6-3 12 0t12 0 12 0 12 0 12 0 12 0V62H0z" fill="#e0952f"/></g></g><rect x="8" y="18" width="32" height="37" rx="8" fill="none" stroke="#a8794a" stroke-opacity=".55" stroke-width="1.4"/><path d="M13 28v14" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".8"/></svg></span>`}
+function addCard(b,mi,bi){
+  const own=b.list==='own',where=own?'tu colección':'tus deseados',at=`data-msg="${mi}" data-blk="${bi}"`,p=b.id&&byId(b.id);
+  const btn=t=>`<button class="sbtn" type="button" data-addq ${at}>${t}</button>`;
+  if(!b.status)return`<div class="bcard addc">${fillBottle(mi+'-'+bi,b.t0||Date.now())}<div class="txt"><b>${esc(b.query)}</b><span class="sub stage" role="status" data-t0="${b.t0||Date.now()}">${addStage(b.t0||Date.now())}</span></div></div>`;
+  if(p&&(b.status==='done'||b.status==='dup')){
+    const first=b.status==='done'&&!addSeen.has(b);if(first)addSeen.add(b);
+    const say=b.status!=='done'||!b.say?'':b.tell?'<div class="typing" aria-hidden="true"><i></i><i></i><i></i></div>':`<div class="btext ${sayFresh(b)?'fresh':''}">${mdLite(b.say)}</div>`;
+    return`<div class="bcard addc ${first?'reveal':''}">${photo(p)}<div class="txt"><b>${esc(p.name)}</b><span class="sub">${esc([p.brand,p.year].filter(Boolean).join(' · '))}</span>${p.accords?.length?`<div class="chips">${p.accords.slice(0,3).map(([k])=>`<span class="chip"><i style="--c:${esc(accCol(k))}"></i>${esc(accName(k))}</span>`).join('')}</div>`:''}</div><div class="acts"><span class="badge good">${b.status==='dup'?`Ya estaba en ${p.got?'tu colección':'tus deseados'}`:`En ${p.got?'tu colección':'tus deseados'}`}</span>${b.status==='done'?`<button class="sbtn quiet" type="button" data-addundo ${at}>Quitar</button>`:''}<button class="sbtn" type="button" data-goto="${esc(p.id)}">Ver ficha</button></div></div>${say}`;
+  }
+  const [line,act]=b.status==='ask'?[`¿Lo sumo a ${where}?`,'Agregar']:b.status==='error'?[b.error||'No pude agregarlo','Reintentar']:['Ya no está en tu lista','Volver a agregar'];
+  return`<div class="bcard addc"><span class="abot" style="color:var(--label3)">${icon('i-bottle',34)}</span><div class="txt"><b>${esc(b.name||b.query)}</b><span class="sub">${esc(line)}</span></div><div class="acts" style="justify-content:flex-end">${btn(act)}</div></div>`;
+}
+// While a lookup runs only its status line changes, so nothing else in the chat moves
+function tickAdds(){
+  const els=document.querySelectorAll('#msgs [data-t0]');
+  els.forEach(e=>{const t=addStage(+e.dataset.t0);if(e.textContent!==t){const n=e.cloneNode();n.textContent=t;e.replaceWith(n)}});
+  if(!chatAdding){clearInterval(addTick);addTick=0}
+}
+// What Perfumito says once the perfume is really saved, from its own data (no AI)
+function addedText(p){
+  const bits=[`¡Listo! **${p.name}** ya está en ${p.got?'tu colección':'tus deseados'}.`];
+  const acc=(p.accords||[]).slice(0,2).map(([k])=>accName(k).toLowerCase());
+  if(acc.length)bits.push(`Lo que más se siente es ${acc.join(' y ')}${p.hours?`, y dura unas ${hoursText(p)}`:''}.`);
+  const near=items.filter(x=>x.got&&x.id!==p.id).map(x=>[x,matchPct(p,x)]).filter(x=>x[1]!=null).sort((a,b)=>b[1]-a[1])[0];
+  if(near&&near[1]>=70)bits.push(near[1]>=88&&!p.got?`Ojo: se parece mucho a tu ${near[0].name} (${near[1]}%).`:`De lo que tenés, el más parecido es ${near[0].name} (${near[1]}%).`);
+  return bits.join(' ');
+}
+// Perfumito must not announce as done what the app is still looking up: those sentences are dropped
+const CLAIM_RE=/^[^a-z]*(listo|hecho|ya esta|ya quedo)\b|\b(agregue|sume|mande|guarde|anadi|anote|cargue|puse|agregad[oa]|sumad[oa]|guardad[oa])\b/;
+const noClaims=t=>(String(t).match(/[^.!?\n]*[.!?]+\s*|[^.!?\n]+|\n+/g)||[]).filter(s=>s.includes('?')||!CLAIM_RE.test(plain(s))).join('').trim();
+const addIntro=own=>`Dale, lo busco y te aviso cuando esté en ${own?'tu colección':'tus deseados'}.`;
 function blockHtml(b,mi,bi){
   if(b.type==='text')return`<div class="btext">${mdLite(b.text)}</div>`;
   if(b.type==='chart')return`<div class="bcard"><h4>${esc(b.title)}</h4>${chartHtml(b)}</div>`;
-  if(b.type==='perfumes')return`<div class="bcard"><h4>${esc(b.title)}</h4>${b.items.map((it,ii)=>{const mine=findDup(it);return`<div class="prow"><div class="txt"><b>${esc(it.name)}</b><span class="sub">${esc(it.brand)}</span><div style="font-size:13.5px;margin-top:2px">${esc(it.reason)}</div></div>${mine?`<button class="sbtn" type="button" data-goto="${esc(mine.id)}">Ver</button>`:`<button class="sbtn" type="button" data-ask="Agregá ${esc(it.brand+' '+it.name)} a mis deseados">+ Deseados</button>`}</div>`}).join('')}</div>`;
-  if(b.type==='add'){
-    const where=b.list==='own'?'Colección':'Deseados';
-    const st=b.status==='ask'?`<button class="sbtn" type="button" data-addq data-msg="${mi}" data-blk="${bi}">Agregar</button>`:b.status==='done'?`<span class="badge good">Agregado</span>`:b.status==='dup'?`<span class="badge">Ya lo tenías</span>`:b.status==='error'?`<button class="sbtn" type="button" data-addq data-msg="${mi}" data-blk="${bi}">Reintentar</button>`:`<span class="wait" style="margin:0"><svg class="pf think" width="24" height="24"><use href="#pf"/></svg>Buscando…</span>`;
-    return`<div class="bcard"><div class="prow">${b.id&&byId(b.id)?photo(byId(b.id)):''}<div class="txt"><b>${esc(b.name||b.query)}</b><span class="sub">${b.status==='error'?esc(b.error||'No pude agregarlo'):b.status==='ask'?`¿Lo agrego a ${where}?`:`A ${where}`}</span></div>${st}</div>${b.id&&byId(b.id)?`<button class="link" type="button" data-goto="${esc(b.id)}">Ver ficha</button>`:''}</div>`;
-  }
+  if(b.type==='perfumes')return`<div class="bcard"><h4>${esc(b.title)}</h4>${b.items.map((it,ii)=>{const mine=findDup(it);return`<div class="prow"><div class="txt"><b>${esc(it.name)}</b><span class="sub">${esc(it.brand)}</span><div style="font-size:13.5px;margin-top:2px">${esc(it.reason)}</div></div>${mine?`<button class="sbtn" type="button" data-goto="${esc(mine.id)}">Ver</button>`:`<button class="sbtn" type="button" data-addnow="${esc(it.brand+' '+it.name)}">+ Deseados</button>`}</div>`}).join('')}</div>`;
+  if(b.type==='add')return addCard(b,mi,bi);
   return'';
 }
 function drawChat(){
   const M=$('msgs');
   if(!chat.length){M.innerHTML=`<div class="starter"><span class="avatar" style="width:92px;height:92px"><span class="pfw" data-pf style="--s:76px;margin-top:-12px"></span></span><h3>¡Hola! Soy Perfumito</h3><p>Conozco tu colección y tus deseados. Preguntame qué ponerte, pedime recomendaciones o gráficos, o decime que agregue un perfume.</p><div class="prompts" style="justify-content:center;margin-top:10px">${['¿Qué me pongo hoy?','Analizá mi perfil olfativo','Sugerime algo que no tenga','Agregá un perfume a deseados'].map(t=>`<button class="prompt press" type="button" data-ask="${esc(t)}">${esc(t)}</button>`).join('')}</div></div>`;}
-  else M.innerHTML=chat.map((m,mi)=>m.role==='user'?`<div class="msg me">${esc(m.text)}</div>`:`<div class="msg bot">${(m.blocks||[]).map((b,bi)=>blockHtml(b,mi,bi)).join('')}${SPEAK_OUT&&botText(m)&&'speechSynthesis' in window?`<button class="say" type="button" data-say="${mi}" aria-pressed="${sayingMi===mi}">${icon('i-speaker',15)}${sayingMi===mi?'Parar':'Escuchar'}</button>`:''}</div>`).join('')+(chatBusy?'<div class="typing" aria-label="Perfumito está escribiendo"><i></i><i></i><i></i></div>':'');
-  requestAnimationFrame(()=>{M.scrollTop=M.scrollHeight});PF.mount(M);
-  PF.set(listening?'listen':chatBusy?'think':speaking?'talk':'idle');
-  $('chatState').textContent=listening?'Te escucho…':chatBusy?'Pensando…':speaking?'Hablando…':'Copiloto de perfumes';
+  else M.innerHTML=chat.map((m,mi)=>m.role==='user'?`<div class="msg me ${mi<chatDrawn?'old':''}">${esc(m.text)}</div>`:`<div class="msg bot ${mi<chatDrawn?'old':''}">${(m.blocks||[]).map((b,bi)=>blockHtml(b,mi,bi)).join('')}${SPEAK_OUT&&botText(m)&&'speechSynthesis' in window?`<button class="say" type="button" data-say="${mi}" aria-pressed="${sayingMi===mi}">${icon('i-speaker',15)}${sayingMi===mi?'Parar':'Escuchar'}</button>`:''}</div>`).join('')+(chatBusy?'<div class="typing" aria-label="Perfumito está escribiendo"><i></i><i></i><i></i></div>':'');
+  chatDrawn=chat.length;requestAnimationFrame(()=>{M.scrollTop=M.scrollHeight});PF.mount(M);
+  drawChatState();
 }
 function openChat(text,ctx){
   chatCtx=ctx||(!$('pDetail').hidden?detailId:null);
@@ -1876,7 +1937,7 @@ function openChat(text,ctx){
 (()=>{const b=$('bubble');try{localStorage.removeItem('mp-bubble')}catch(e){}
   b.addEventListener('click',()=>{b.classList.add('squish');PF.slosh(6);setTimeout(()=>{b.classList.remove('squish');openChat()},reduce?0:170)});
 })();
-$('chatClear').onclick=()=>{if(chatBusy)return;chat=[];saveChat();drawChat()};
+$('chatClear').onclick=()=>{if(chatBusy)return;chat=[];chatDrawn=0;saveChat();drawChat()};
 const chatIn=$('chatIn');
 /* voice: talk to Perfumito with the phone's own speech recognition; he answers out loud (toggle in the header) */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -1895,7 +1956,7 @@ setSession('playback');
 function stopListening(){if(rec||listening){stopListening.at=Date.now();setSession('playback')}clearTimeout(recTimer);try{rec?.abort?.()}catch(e){}rec=null;if(listening){listening=false;setVoiceUi()}}
 const micBtn=$('chatMic');
 function setVoiceUi(){micBtn.setAttribute('aria-pressed',listening);$('vBar').classList.toggle('on',listening);$('chatVoice')?.setAttribute('aria-pressed',voiceOn);drawChatState()}
-function drawChatState(){PF.set(listening?'listen':chatBusy?'think':speaking?'talk':'idle');$('chatState').textContent=listening?'Te escucho…':chatBusy?'Pensando…':speaking?'Hablando…':'Copiloto de perfumes'}
+function drawChatState(){PF.set(listening?'listen':chatBusy||chatAdding?'think':speaking?'talk':'idle');$('chatState').textContent=listening?'Te escucho…':chatBusy?'Pensando…':chatAdding?'Buscando tu perfume…':speaking?'Hablando…':'Copiloto de perfumes'}
 function stopSpeaking(){if('speechSynthesis' in window)speechSynthesis.cancel();speaking=false;if(sayingMi>=0){sayingMi=-1;if($('dChat').open)drawChat()}}
 function listen(){
   if(listening){try{rec?.stop()}catch(e){}return}
@@ -1948,7 +2009,7 @@ chatIn.addEventListener('input',()=>{chatIn.style.height='auto';chatIn.style.hei
 chatIn.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&matchMedia('(hover:hover)').matches){e.preventDefault();$('chatForm').requestSubmit()}});
 $('chatForm').addEventListener('submit',e=>{e.preventDefault();const t=chatIn.value.trim();if(!t||chatBusy)return;if(voiceOn)unlockSpeech();stopListening();chatIn.value='';chatIn.style.height='auto';$('chatSend').disabled=true;sendChat(t)});
 const compact=()=>items.map(p=>({name:p.name,brand:p.brand,list:p.got?'own':'wish',accords:p.accords,lon:p.lon,sil:p.sil,hours:p.hours,notes:allNotes(p).map(n=>n.es),seasons:p.seasons}));
-const ADD_LOG={done:'Agregado',dup:'Ya lo tenía',ask:'Propuesto, todavía sin agregar',error:'No se agregó'};
+const ADD_LOG={done:'Agregado',dup:'Ya lo tenía',ask:'Propuesto, todavía sin agregar',error:'No se agregó',gone:'Lo quitó'};
 function historyText(m){if(m.role==='user')return m.text;return(m.blocks||[]).map(b=>b.type==='text'?b.text:b.type==='chart'?`[Mostré el gráfico «${b.title}»]`:b.type==='perfumes'?`[Mostré: ${b.items.map(i=>i.brand+' '+i.name).join(', ')}]`:b.type==='add'?`[${ADD_LOG[b.status]||'Buscando para agregar'}: ${b.query} (${b.list==='own'?'colección':'deseados'})]`:'').join('\n')}
 async function sendChat(text){
   if(chatBusy)return;
@@ -1958,7 +2019,10 @@ async function sendChat(text){
   try{
     const j=await api('/api/chat',{messages:chat.slice(-12).map(m=>({role:m.role,content:historyText(m)})),collection:compact(),screen:ctxP?`the detail of ${ctxP.brand} ${ctxP.name}`:view==='cmp'?'the compare screen':''});
     const blocks=(j.blocks||[]).length?j.blocks:[{type:'text',text:'Mmm, me quedé sin palabras. ¿Probás de nuevo?'}];
-    chat.push({role:'assistant',blocks});
+    const adds=blocks.filter(b=>b.type==='add');
+    if(adds.length)blocks.forEach(b=>{if(b.type==='text')b.text=noClaims(b.text)});
+    chat.push({role:'assistant',blocks:blocks.filter(b=>b.type!=='text'||b.text)});
+    if(adds.length&&!botText(chat[chat.length-1])&&asksToAdd(chat.length-2))chat[chat.length-1].blocks.unshift({type:'text',text:addIntro(adds[0].list==='own')});
   }catch(e){chat.push({role:'assistant',blocks:[{type:'text',text:e.message}]});PF.react('sad')}
   chatBusy=false;saveChat();drawChat();
   // spoken turns are answered out loud; typed turns too when the speaker is on
@@ -1977,20 +2041,38 @@ function asksToAdd(ui){
   return !!asked&&!/\?|^no\b/.test(t)&&(YES_RE.test(t)&&ADD_RE.test(plain(botText(bot)))||ADD_RE.test(plain(chat[ui-2]?.text)));
 }
 async function chatAddTap(mi,bi){if(await ensurePass())chatAdd(mi,bi)}
+// "+ Deseados" on a card: the app already knows what to add, so it skips the model
+async function addNow(q){
+  if(chatBusy||!await ensurePass())return;
+  chat.push({role:'user',text:`Agregá ${q} a mis deseados`},{role:'assistant',blocks:[{type:'text',text:addIntro(false)},{type:'add',query:q,list:'wish'}]});
+  chatAdd(chat.length-1,1);
+}
+async function addUndo(mi,bi){
+  const b=chat[mi]?.blocks?.[bi];if(b?.status!=='done')return;
+  if(b.id)await remove(b.id);b.status='gone';b.id='';b.say='';saveChat();drawChat();
+}
 async function chatAdd(mi,bi){
-  const b=chat[mi]?.blocks?.[bi];if(!b||b.busy)return;b.busy=true;b.status='';b.error='';drawChat();
-  const own=items.find(x=>simKey(x.brand+' '+x.name)===simKey(b.query));
+  const b=chat[mi]?.blocks?.[bi];if(!b||b.busy)return;
+  b.busy=true;b.status='';b.error='';b.say='';b.t0=Date.now();chatAdding++;addSeen.delete(b);saySeen.delete(b);drawChat();
+  addTick=addTick||setInterval(tickAdds,1000);
+  const own=items.find(x=>simKey(x.brand+' '+x.name)===simKey(b.query));let added=null;
   try{
     if(own){b.status='dup';b.id=own.id;b.name=own.name}
     else{
       const d=await findPerfume(b.query);const p=await fromLookup(d,{...newBase(b.list==='own'),name:b.query});
       const dup=findDup(p);b.name=p.name;
       if(dup){b.status='dup';b.id=dup.id}
-      else{await save(p);b.status='done';b.id=p.id;simFill(simNames(p));PF.react('yay');toast(`${p.name} agregado a ${b.list==='own'?'tu colección':'deseados'}`,async()=>{await remove(p.id);b.status='error';b.error='Lo quitaste';saveChat();drawChat()})}
+      else{await save(p);b.status='done';b.id=p.id;b.say=addedText(p);b.tell=true;added=p;simFill(simNames(p))}
     }
-  }catch(e){b.status='error';b.error=e.message}
-  delete b.busy;saveChat();if($('dChat').open)drawChat();
+  }catch(e){b.status='error';b.error=e.message;PF.react('sad')}
+  delete b.busy;chatAdding--;saveChat();const open=$('dChat').open;if(open)drawChat();else drawChatState();
+  if(!added)return;
+  PF.react('yay');
+  // the confirmation arrives after the photo, as a reply; outside the chat a toast tells it
+  if(!open)toast(`${added.name} agregado a ${added.got?'tu colección':'deseados'}`,()=>addUndoBlock(b));
+  setTimeout(()=>{delete b.tell;saveChat();if($('dChat').open)drawChat()},open?1300:0);
 }
+const addUndoBlock=b=>{const mi=chat.findIndex(m=>m.blocks?.includes(b));if(mi>=0)return addUndo(mi,chat[mi].blocks.indexOf(b));if(b.id)return remove(b.id)};
 
 /* photo processing: white background removal, crop and tint */
 function loadImg(file){return new Promise((ok,ko)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=ko;im.src=URL.createObjectURL(file)})}
