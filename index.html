@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f6f1ea" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#100d0b" media="(prefers-color-scheme: dark)">
-<meta name="app-version" content="20261222123620">
+<meta name="app-version" content="20261222221841">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Perfumito">
@@ -1944,33 +1944,66 @@ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 // Reading replies out loud is off (decision 20/12/2026): the installed iPhone app gets no speech voices.
 // SPEAK_OUT turns it back on once a server voice service exists.
 const SPEAK_OUT=false;
-let rec=null,listening=false,speaking=false,voiceTurn=false,sayingMi=-1,recTimer=0,voiceOn=SPEAK_OUT&&localStorage.getItem('mp-voice')==='1';
+let mic=null,micOk=false,listening=false,speaking=false,voiceTurn=false,sayingMi=-1,voiceOn=SPEAK_OUT&&localStorage.getItem('mp-voice')==='1';
 const botText=m=>(m.blocks||[]).filter(b=>b.type==='text').map(b=>b.text).join(' ').trim();
 // iOS only plays speech that a tap started once: a silent utterance inside the tap unlocks it
 // (a whitespace-only utterance is skipped by Safari and unlocks nothing, so it says a real, silent word)
-function unlockSpeech(){if(!('speechSynthesis' in window)||unlockSpeech.done)return;try{const u=new SpeechSynthesisUtterance('hola');u.volume=0;u.rate=2;speechSynthesis.speak(u);unlockSpeech.done=true}catch(e){}}
+function unlockSpeech(){if(!SPEAK_OUT||!('speechSynthesis' in window)||unlockSpeech.done)return;try{const u=new SpeechSynthesisUtterance('hola');u.volume=0;u.rate=2;speechSynthesis.speak(u);unlockSpeech.done=true}catch(e){}}
 // iOS 17+: "playback" makes web audio (speech included) sound even with the silent switch on;
 // while the mic listens the session must allow recording, then it goes back to playback.
-const setSession=t=>{try{if(navigator.audioSession&&navigator.audioSession.type!==t)navigator.audioSession.type=t}catch(e){}};
+// With replies read out loud off, the page never touches it: iOS manages the microphone by itself.
+const setSession=t=>{try{if(SPEAK_OUT&&navigator.audioSession&&navigator.audioSession.type!==t)navigator.audioSession.type=t}catch(e){}};
 setSession('playback');
-function stopListening(){if(rec||listening){stopListening.at=Date.now();setSession('playback')}clearTimeout(recTimer);try{rec?.abort?.()}catch(e){}rec=null;if(listening){listening=false;setVoiceUi()}}
+/* One microphone turn = one session object with its own recognizer. On an installed iPhone app the recognizer can
+   hang without any result, error or end event, so the app never waits for them: finishMic() always closes the
+   session, and the events of a closed session are ignored. */
+const MIC_START=2500,MIC_QUIET=5000,MIC_MAX=12000,MIC_STOP=1200;
+function dropRec(s){const r=s.rec;s.rec=null;clearTimeout(s.tStart);clearTimeout(s.tQuiet);if(!r)return;r.onstart=r.onresult=r.onspeechstart=r.onerror=r.onend=null;try{r.abort()}catch(e){}}
+function finishMic(s,send,msg){
+  if(mic!==s)return;
+  mic=null;listening=false;dropRec(s);clearTimeout(s.tMax);clearTimeout(s.tStop);
+  stopListening.at=Date.now();setSession('playback');$('vTxt').textContent='Te escucho…';setVoiceUi();
+  const t=s.said.trim();
+  if(!send||!t){if(msg)toast(msg);return}
+  // Perfumito is still answering: the words stay in the box instead of getting lost
+  if(chatBusy){chatIn.value=t;chatIn.dispatchEvent(new Event('input'));return}
+  chatIn.value='';chatIn.dispatchEvent(new Event('input'));voiceTurn=true;sendChat(t);
+}
+function stopListening(){if(mic)finishMic(mic,false)}
+// Ask the recognizer to end; if it never answers, close the session anyway
+function endMic(s){if(mic!==s||s.tStop)return;s.tStop=setTimeout(()=>finishMic(s,true,'No te escuché. Tocá el micrófono y probá de nuevo.'),MIC_STOP);try{s.rec?.stop()}catch(e){}}
 const micBtn=$('chatMic');
 function setVoiceUi(){micBtn.setAttribute('aria-pressed',listening);$('vBar').classList.toggle('on',listening);$('chatVoice')?.setAttribute('aria-pressed',voiceOn);drawChatState()}
 function drawChatState(){PF.set(listening?'listen':chatBusy||chatAdding?'think':speaking?'talk':'idle');$('chatState').textContent=listening?'Te escucho…':chatBusy?'Pensando…':chatAdding?'Buscando tu perfume…':speaking?'Hablando…':'Copiloto de perfumes'}
-function stopSpeaking(){if('speechSynthesis' in window)speechSynthesis.cancel();speaking=false;if(sayingMi>=0){sayingMi=-1;if($('dChat').open)drawChat()}}
+function stopSpeaking(){if(SPEAK_OUT&&'speechSynthesis' in window)speechSynthesis.cancel();speaking=false;if(sayingMi>=0){sayingMi=-1;if($('dChat').open)drawChat()}}
 function listen(){
-  if(listening){try{rec?.stop()}catch(e){}return}
+  if(mic){endMic(mic);return}
   stopSpeaking();unlockSpeech();
   if(!SR){toast('Acá no puedo escucharte directo: tocá el micrófono del teclado y dictá.');chatIn.focus();return}
-  let said='';
-  try{rec=new SR()}catch(e){toast('No pude abrir el micrófono.');return}
-  rec.lang='es-AR';rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
-  rec.onresult=e=>{said=[...e.results].map(r=>r[0].transcript).join('');chatIn.value=said;chatIn.dispatchEvent(new Event('input'));$('vTxt').textContent=said?`«${said.slice(-60)}»`:'Te escucho…'};
-  rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed')toast('Permití el micrófono para hablar con Perfumito.');else if(e.error!=='no-speech'&&e.error!=='aborted')toast('No te escuché bien. Probá de nuevo.')};
-  rec.onend=()=>{clearTimeout(recTimer);stopListening.at=Date.now();setSession('playback');rec=null;listening=false;$('vTxt').textContent='Te escucho…';setVoiceUi();const t=said.trim();if(t){chatIn.value='';chatIn.dispatchEvent(new Event('input'));voiceTurn=true;sendChat(t)}};
-  // safety net: some phones never end the session by themselves, which left the mic on
-  setSession('play-and-record');
-  try{rec.start();listening=true;PF.gesture('look',900);setVoiceUi();recTimer=setTimeout(()=>{try{rec?.stop()}catch(e){}},12000)}catch(e){toast('No pude abrir el micrófono.')}
+  const s=mic={rec:null,said:'',tries:0,tStart:0,tQuiet:0,tMax:0,tStop:0};
+  setSession('play-and-record');listening=true;PF.gesture('look',900);setVoiceUi();startRec(s);
+}
+// A second, brand-new recognizer replaces one that does not react (once per turn)
+function retryRec(s){if(mic!==s||s.tStop||s.said)return false;if(s.tries>1)return false;dropRec(s);setTimeout(()=>{if(mic===s&&!s.tStop)startRec(s)},300);return true}
+function startRec(s){
+  s.tries++;let r;
+  const failed=()=>{if(!retryRec(s))finishMic(s,true,'No pude abrir el micrófono. Probá de nuevo.')};
+  try{r=s.rec=new SR()}catch(e){failed();return}
+  r.lang='es-AR';r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
+  const live=()=>mic===s&&s.rec===r;
+  const quiet=()=>{clearTimeout(s.tQuiet);s.tQuiet=setTimeout(()=>{if(live())retryRec(s)},MIC_QUIET)};
+  r.onstart=()=>{if(!live())return;micOk=true;clearTimeout(s.tStart);if(!s.tMax)s.tMax=setTimeout(()=>endMic(s),MIC_MAX);quiet()};
+  r.onspeechstart=()=>{if(live())clearTimeout(s.tQuiet)};
+  r.onresult=e=>{if(!live())return;clearTimeout(s.tQuiet);s.said=[...e.results].map(x=>x[0].transcript).join('');chatIn.value=s.said;chatIn.dispatchEvent(new Event('input'));$('vTxt').textContent=s.said?`«${s.said.slice(-60)}»`:'Te escucho…'};
+  r.onerror=e=>{if(!live())return;
+    if(e.error==='not-allowed'||e.error==='service-not-allowed')finishMic(s,false,'Permití el micrófono para hablar con Perfumito.');
+    else if(e.error==='no-speech')finishMic(s,true,'No te escuché. Tocá el micrófono y probá de nuevo.');
+    else if(s.said)finishMic(s,true);
+    else failed()};
+  r.onend=()=>{if(live())finishMic(s,true)};
+  // The first start of a visit may be waiting for the permission question, so only later ones are timed
+  if(micOk)s.tStart=setTimeout(()=>{if(live())failed()},MIC_START);
+  try{r.start()}catch(e){failed()}
 }
 micBtn.onclick=listen;
 if($('chatVoice'))$('chatVoice').onclick=()=>{voiceOn=!voiceOn;localStorage.setItem('mp-voice',voiceOn?'1':'0');if(voiceOn){const last=[...chat].reverse().find(m=>m.role==='assistant');toast('Perfumito te va a leer sus respuestas');if(last){unlockSpeech.done=true;speak(botText(last),chat.lastIndexOf(last),true)}else unlockSpeech()}else{stopSpeaking();toast('Perfumito responde solo por escrito')}setVoiceUi()};
